@@ -140,9 +140,10 @@ function openItem(id) {
         <button class="btn" data-act="fav" data-id="${id}" aria-pressed="${fav}">${ic(fav ? 'i-heart-f' : 'i-heart', fav ? 'fav-on' : '')}${fav ? 'Favori' : 'Ajouter aux favoris'}</button></div>
     </div></div>`, 'qcard');
 }
-function answerHTML(it, extra = '') {
+const hintHTML = (it, lab = 'Idée') => `<div class="hint">${ic('i-bulb')}<div><b>${lab} :</b> ${rich(it.h)}</div></div>`;
+function answerHTML(it, extra = '', withHint = true) {
   return `<div class="answer"><p class="lab">${ic('i-check')}Réponse${extra}</p><div class="math">${rich(it.a)}</div>
-    ${it.h ? `<div class="hint">${ic('i-bulb')}<div><b>Idée :</b> ${rich(it.h)}</div></div>` : ''}</div>`;
+    ${it.h && withHint ? hintHTML(it) : ''}</div>`;
 }
 
 // ---------- pools & queues ----------
@@ -223,8 +224,14 @@ function reveal() {
   X.q.acc = qElapsed(); X.q.since = 0; X.q.d = X.q.acc; X.q.revealed = true;
   renderQ(false);
 }
+function hint() {
+  if (!X?.q || X.q.revealed || X.q.hint || X.paused || !BYID.get(X.q.id).h) return;
+  X.q.hint = true;
+  renderQ(false);
+}
 function grade(g) {
   if (!X?.q?.revealed || X.done) return;
+  if (g === 2 && X.q.hint) return; // with the hint, « hésitant » at best
   const it = BYID.get(X.q.id), C = stats(), o = C.st.get(it.id);
   const a = { i: it.id, t: now(), d: Math.round(X.q.d / 100) * 100, g };
   const record = g === 2 && o?.best && a.d < o.best;
@@ -318,7 +325,9 @@ function renderQ(fresh) {
       <div class="qbody">
         ${ch.consigne ? `<p class="consigne">${rich(ch.consigne)}</p>` : ''}
         <div class="math">${rich(it.q)}</div>
-        ${q.revealed ? answerHTML(it, speed) : ''}
+        ${it.h && q.hint ? hintHTML(it, 'Coup de pouce') : ''}
+        ${it.h && !q.hint && !q.revealed ? `<button class="btn ghost hint-btn" data-act="s-hint">${ic('i-bulb')}Coup de pouce <span class="kbd">I</span></button>` : ''}
+        ${q.revealed ? answerHTML(it, speed, !q.hint) : ''}
       </div>
     </article>
     ${X.scratch ? `<div class="scratch"><span class="ph">Une ligne de notes, au plus (stylet ou doigt)</span><canvas></canvas><button class="btn ghost clr" data-act="s-clear">Effacer</button></div>` : ''}
@@ -329,7 +338,7 @@ function renderQ(fresh) {
       ? `<div class="grades">
           <button class="grade g0" data-act="grade" data-g="0">Raté<small>à revoir vite <span class="kbd">1</span></small></button>
           <button class="grade g1" data-act="grade" data-g="1">Hésitant<small>juste mais laborieux <span class="kbd">2</span></small></button>
-          <button class="grade g2" data-act="grade" data-g="2">Réussi<small>net et rapide <span class="kbd">3</span></small></button></div>`
+          <button class="grade g2" data-act="grade" data-g="2" ${q.hint ? 'disabled' : ''}>Réussi<small>${q.hint ? 'coup de pouce utilisé' : 'net et rapide <span class="kbd">3</span>'}</small></button></div>`
       : `<button class="btn primary big block" data-act="s-reveal">Afficher la réponse <span class="kbd">Espace</span></button>`}
     <div class="s-tools">
       <button class="btn ghost" data-act="s-skip" ${q.revealed ? 'disabled' : ''}>${ic('i-skip')}Passer</button>
@@ -386,17 +395,17 @@ function finish() {
       <div class="ring"><svg viewBox="0 0 128 128"><circle r="${R}" cx="64" cy="64" fill="none" stroke="var(--panel-2)" stroke-width="14"/>${arcs}</svg>
         <div class="lab"><b>${pct(g[2] / n).replace(' %', '')}<small style="font-size:20px">%</small></b><span>réussis</span></div></div>
       <div class="stack" style="gap:12px"><h1>${msg}</h1><p class="muted">${esc(X.label)}</p>
-        <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr))">
-          <div class="kpi"><b>${n}</b><span>calculs</span></div>
+        <div class="kpis">
           <div class="kpi"><b style="color:var(--ok)">${g[2]}</b><span>réussis</span></div>
           <div class="kpi"><b style="color:var(--mid)">${g[1]}</b><span>hésitants</span></div>
           <div class="kpi"><b style="color:var(--ko)">${g[0]}</b><span>ratés</span></div>
+          <div class="kpi"><b>${n}</b><span>calculs</span></div>
           <div class="kpi"><b>${fmt(ms)}</b><span>de réflexion</span></div>
           <div class="kpi"><b>${fmt(ms / n)}</b><span>par calcul</span></div>
         </div></div>
     </div>
     <div class="row">
-      ${retry.length ? `<button class="btn hot big" data-act="retry" data-ids="${retry.join(',')}">${ic('i-redo')}Refaire les ${plural(retry.length, 'erreur', 'erreurs')}</button>` : ''}
+      ${retry.length ? `<button class="btn hot big" data-act="retry" data-ids="${retry.join(',')}">${ic('i-redo')}${retry.length > 1 ? `Refaire les ${retry.length} erreurs` : 'Refaire l’erreur'}</button>` : ''}
       <button class="btn primary big" data-act="s-again">${ic('i-play')}Nouvelle session</button>
       <button class="btn big" data-act="s-close">Terminer</button>
     </div>
@@ -480,6 +489,7 @@ function viewHome() {
         <p>${first ? 'Quinze calculs pour faire connaissance, en commençant par les plus accessibles. Note-toi honnêtement : l’app s’adapte.' : 'Calculée d’après tes erreurs, tes temps et le calendrier de révision.'}</p></div>
       <div class="deck" aria-hidden="true">${RECO.items.map(it => `<i class="ch" ${hueStyle(it.c)} title="${it.id}"></i>`).join('')}</div>
       <div class="mix"><span><b>${RECO.nDue}</b>révisions</span><span><b>${RECO.nKo}</b>à retravailler</span><span><b>${RECO.nNew}</b>nouveaux</span><span><b>${RECO.items.length}</b>au total</span></div>
+      ${backlogNote(RECO)}
       <div class="row"><button class="btn primary big" data-act="go-reco">${ic('i-play')}Commencer</button><a class="btn ghost" style="color:#dfe3ff" href="#entrainer">Personnaliser</a></div>
     </div>
     <div class="card ring-card">
@@ -499,6 +509,14 @@ function viewHome() {
   <div class="card raise">${mosaic(C, t)}
     <div class="legend">${ST.STATUS_ORDER.map(k => `<span><i style="background:var(--st-${k})"></i>${ST.STATUS[k].label}</span>`).join('')}<span><i style="box-shadow:inset 0 0 0 2px var(--ink);background:var(--st-ok)"></i>Révision due</span></div>
   </div>`;
+}
+function backlogNote(r) {
+  const waiting = r.backlog - r.nDue - r.nKo;
+  if (waiting <= 0) return '';
+  const n = plural(r.backlog, 'révision', 'révisions');
+  return `<p class="backlog">${r.nNew || !r.freshLeft
+    ? `${n} en attente : voici les plus urgentes.`
+    : `Pas de nouveaux calculs pour l’instant : on rattrape d’abord tes ${n} en attente.`}</p>`;
 }
 function mosaic(C, t) {
   return `<div class="mosaic">${DATA.chapters.map(c => `<div class="mrow ch" ${hueStyle(c.n)}>
@@ -523,7 +541,8 @@ function viewTrain() {
   return `
   <header class="hello"><div><h1>S'entraîner</h1><p>Choisis un mode, puis affine les chapitres, les types de calcul et les niveaux.</p></div></header>
   <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ch" style="--h:${m.h}" data-act="b-mode" data-m="${k}" aria-pressed="${B.mode === k}">
-    <span class="ico">${ic(m.ico)}</span><b>${m.name}</b><span>${m.text}</span></button>`).join('')}</div>
+    <span class="ico">${ic(m.ico)}</span><b>${m.name}</b><span class="d">${m.text}</span></button>`).join('')}</div>
+  <p class="mode-desc">${MODES[B.mode].text}</p>
   <div class="section-h"><h2>Filtres</h2><button class="btn ghost" data-act="b-reset">Tout réinitialiser</button></div>
   <div class="card filters">
     <div><h3>Chapitres <small>1 toucher = seulement ceux-là · 2 = exclu · 3 = neutre</small></h3>
@@ -558,7 +577,6 @@ function viewProgress() {
     <div class="card empty">${ic('i-chart')}<h2>Pas encore de données</h2><p>Fais une première session : ton temps, tes réussites et tes points faibles apparaîtront ici.</p><button class="btn primary" data-act="go-reco">Commencer</button></div>`;
   const all = ST.agg(C.att);
   const sessionsN = S.sessions.size;
-  const weeks = ST.weekly(C, 12, t);
   const chRows = DATA.chapters.map(c => {
     const items = ITEMS.filter(it => it.c === c.n);
     const cnt = { master: 0, ok: 0, weak: 0, ko: 0, new: 0 };
@@ -618,7 +636,18 @@ function heatmap(C, t) {
     const n = v?.n || 0, lev = n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4;
     cells.push(`<i data-v="${lev}" data-act="heat" data-tip="${esc(shortFmt.format(d))} : ${n ? plural(n, 'calcul', 'calculs') + ', ' + fmt(v.ms) : 'aucun calcul'}" title="${esc(shortFmt.format(d))} : ${n} calculs"></i>`);
   }
-  return `<div class="heat" role="img" aria-label="Calculs faits par jour sur 18 semaines">${cells.join('')}</div>
+  // a month's name above the first week that starts in it; none on the first column if a name follows within 2 weeks
+  const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
+  const months = [];
+  for (let w = 0; w < weeks; w++) {
+    const d = new Date(start); d.setDate(start.getDate() + 7 * w);
+    const p = new Date(d); p.setDate(d.getDate() - 7);
+    if (w === 0 ? d.getDate() <= 14 : p.getMonth() !== d.getMonth()) months.push(`<span style="grid-column:${w + 1}">${esc(monthFmt.format(d))}</span>`);
+  }
+  return `<div class="heatwrap">
+    <div class="hm-months" aria-hidden="true">${months.join('')}</div>
+    <div class="hm-days" aria-hidden="true">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(d => `<span>${d}</span>`).join('')}</div>
+    <div class="heat" role="img" aria-label="Calculs faits par jour sur 18 semaines">${cells.join('')}</div></div>
     <div class="legend"><span>moins</span>${[0, 1, 2, 3, 4].map(v => `<span><i style="background:${['var(--heat-0)', '#b6d5f8', '#6aabf1', '#257de0', '#0f4a96'][v]}"></i></span>`).join('')}<span>plus</span></div>`;
 }
 const charts = [];
@@ -631,7 +660,7 @@ function lineChart(el, pts, { fmtY, yMax, ticks }) {
     const x = i => m.l + (pts.length < 2 ? iw / 2 : iw * i / (pts.length - 1));
     const y = v => m.t + ih * (1 - v / yMax);
     const grid = ticks.map(v => `<g class="axis"><line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${fmtY(v)}</text></g>`).join('');
-    const every = W < 520 ? 3 : 2;
+    const every = pts.length <= 6 ? 1 : W < 520 ? 3 : 2;
     const xl = pts.map((p, i) => (i % every === (pts.length - 1) % every) ? `<g class="axis"><text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(p.lab)}</text></g>` : '').join('');
     let path = '', seg = false;
     pts.forEach((p, i) => { if (p.v == null) { seg = false; return; } path += (seg ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(Math.min(p.v, yMax)).toFixed(1); seg = true; });
@@ -652,7 +681,8 @@ function lineChart(el, pts, { fmtY, yMax, ticks }) {
   const ro = new ResizeObserver(draw); ro.observe(el); charts.push(ro);
 }
 function mountCharts() {
-  const C = stats(), weeks = ST.weekly(C, 12);
+  // from the first week of practice, at least 4 weeks so that one point is not a whole chart, at most 12
+  const C = stats(), weeks = ST.weekly(C, Math.max(4, Math.min(12, ST.weeksActive(C))));
   const wl = w => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(w.t);
   const fr = $('#figRate'), ft = $('#figTime');
   if (fr) lineChart(fr, weeks.map(w => ({ lab: wl(w), v: w.n ? 100 * w.ok / w.n : null, tip: w.n ? `Semaine du ${wl(w)} : ${pct(w.ok / w.n)} réussis (${w.n})` : `Semaine du ${wl(w)} : aucun calcul` })), { yMax: 100, ticks: [0, 25, 50, 75, 100], fmtY: v => v + '%' });
@@ -738,7 +768,7 @@ function viewSettings() {
       <div class="row"><button class="btn" data-act="export">Copier la sauvegarde</button>${store.canGist() ? '<button class="btn" data-act="export-file">Télécharger le fichier</button>' : ''}
         <label class="btn">Importer un fichier<input type="file" accept=".json,application/json,text/plain" data-act="import-file" hidden></label></div>
       <details><summary class="small" style="cursor:pointer;min-height:40px">Coller une sauvegarde</summary><textarea id="impTxt" placeholder='{"v":1,"sessions":…}'></textarea><button class="btn" style="margin-top:8px" data-act="import">Importer</button></details></section>
-    <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
+    <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">I</span> coup de pouce · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
     <section class="card stack" style="gap:10px"><h2>Tout effacer</h2><p class="muted">Supprime toutes les sessions et les réglages, sur tous tes appareils synchronisés.</p><div><button class="btn hot" data-act="reset">Réinitialiser ma progression</button></div></section>
     <p class="tiny muted">Énoncés et corrigés : « Calcul mental — Entraînement intensif » (557 calculs). Rendu des formules : KaTeX.</p>
   </div>`;
@@ -820,7 +850,7 @@ const A = {
   'b-reset': () => { B = { ...DEF_CFG }; render(true); },
   'b-start': () => { setPref('builder', B); startFromCfg(B); },
   // session
-  's-quit': quit, 's-pause': pause, 's-resume': resume, 's-reveal': reveal, 's-skip': skip,
+  's-quit': quit, 's-pause': pause, 's-resume': resume, 's-reveal': reveal, 's-skip': skip, 's-hint': hint,
   grade: el => grade(+el.dataset.g),
   's-scratch': () => { X.scratch = !X.scratch; renderQ(false); },
   's-clear': () => { const cv = $('#session .scratch canvas'); cv?.getContext('2d').clearRect(0, 0, cv.width, cv.height); },
@@ -883,6 +913,7 @@ document.addEventListener('keydown', e => {
   if ((e.key === ' ' || e.key === 'Enter') && !X.q.revealed) { e.preventDefault(); reveal(); }
   else if (['1', '2', '3'].includes(e.key) && X.q.revealed) { e.preventDefault(); grade(+e.key - 1); }
   else if (e.key === 'ArrowRight' && !X.q.revealed) skip();
+  else if (e.key.toLowerCase() === 'i' && !X.q.revealed) hint();
   else if (e.key.toLowerCase() === 'p') pause();
   else if (e.key === 'Escape') quit();
 });

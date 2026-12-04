@@ -17,7 +17,7 @@ export function dayKey(t) {
   return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 }
 export function startOfDay(t = Date.now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
-function startOfWeek(t) { const d = new Date(startOfDay(t)); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return d.getTime(); }
+export function startOfWeek(t) { const d = new Date(startOfDay(t)); const wd = (d.getDay() + 6) % 7; d.setDate(d.getDate() - wd); return d.getTime(); }
 
 export function compute(sessions) {
   const att = [];
@@ -68,6 +68,12 @@ export function bestStreak(C) {
   return best;
 }
 
+// Weeks from the first attempt to now, counting both ends.
+export function weeksActive(C, t = Date.now()) {
+  if (!C.att.length) return 1;
+  return Math.round((startOfWeek(t) - startOfWeek(C.att[0].t)) / (7 * DAY)) + 1;
+}
+
 export function weekly(C, weeks = 12, t = Date.now()) {
   const w0 = startOfWeek(t) - (weeks - 1) * 7 * DAY;
   const out = Array.from({ length: weeks }, (_, i) => ({ t: w0 + i * 7 * DAY, n: 0, ok: 0, mid: 0, ms: 0 }));
@@ -97,8 +103,11 @@ export function reviewScore(o, t = Date.now()) {
   return (o.lastG === 0 ? 100 : 0) + (o.lastG === 1 ? 20 : 0) + over * 10 - o.box;
 }
 
-// Recommended mix: due reviews (failed first), then new calculations from chapters already started
-// and easier levels first, then the weakest already-seen ones.
+// Recommended mix: due reviews, then new calculations from chapters already started and easier
+// levels first, then the weakest already-seen ones.
+// New calculations give way as reviews pile up (40 %, then 20 % past one session's worth, none past
+// two), so the backlog shrinks instead of growing. Failed ones come first among the reviews but take
+// at most 60 % of them, so that overdue calculations that are still known get their turn.
 export function recommend(C, pool, N) {
   const t = Date.now();
   const due = pool.filter(it => isDue(C, it.id, t)).sort((a, b) => reviewScore(C.st.get(b.id), t) - reviewScore(C.st.get(a.id), t));
@@ -108,8 +117,11 @@ export function recommend(C, pool, N) {
   for (const it of fresh) nextLevel.set(it.c, Math.min(nextLevel.get(it.c) ?? 9, it.l));
   const freshScored = shuffle(fresh.slice()).sort((a, b) =>
     (started.has(b.c) - started.has(a.c)) || (a.l - b.l));
-  const nDue = Math.min(due.length, fresh.length ? Math.ceil(N * 0.6) : N);
-  const picked = due.slice(0, nDue);
+  const share = due.length >= 2 * N ? 0 : due.length >= N ? 0.2 : 0.4;
+  const nDue = Math.min(due.length, N - Math.min(Math.round(N * share), fresh.length));
+  const ko = due.filter(it => C.st.get(it.id).lastG === 0), known = due.filter(it => C.st.get(it.id).lastG !== 0);
+  const nKoDue = Math.min(ko.length, Math.max(nDue - known.length, Math.ceil(nDue * 0.6)));
+  const picked = ko.slice(0, nKoDue).concat(known.slice(0, nDue - nKoDue));
   const nNew = Math.min(N - picked.length, freshScored.length);
   // take new ones spread over a few chapters, not 10 from the same one
   const byCh = new Map();
@@ -133,5 +145,7 @@ export function recommend(C, pool, N) {
     nDue: picked.filter(it => isDue(C, it.id, t) && C.st.get(it.id).lastG !== 0).length,
     nKo: picked.filter(it => C.st.get(it.id)?.lastG === 0).length,
     nNew: picked.filter(it => !C.st.has(it.id)).length,
+    backlog: due.length,
+    freshLeft: fresh.length,
   };
 }
