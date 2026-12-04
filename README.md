@@ -1,1 +1,49 @@
-# calcul-mental
+# Calcul mental — Entraînement intensif (PWA)
+
+Application web pour s'entraîner sur les 557 calculs du PDF *Calcul mental — Entraînement intensif* :
+- révisions espacées, avec auto-évaluation après chaque réponse (raté / hésitant / réussi) ;
+- temps mesuré pour chaque calcul ;
+- statistiques de progression ;
+- synchronisation entre appareils.
+
+**Adresse de l'app** (une fois GitHub Pages activé) : https://absolutenorm.github.io/calcul-mental/
+
+## Deux façons de l'utiliser
+
+### 1. Directement sur Claude (rien à installer)
+La version publiée comme artifact Claude fonctionne telle quelle.
+- **Synchro** : automatique via ton compte Claude. Ouvre le lien sur l'iPad, l'iPhone ou l'ordinateur en étant connecté.
+- **Icône** : dans Safari, *Partager → Sur l'écran d'accueil*.
+- **Limites** : il faut une connexion, et la page s'ouvre dans claude.ai.
+
+### 2. En vraie PWA (hors ligne, plein écran)
+Ce dépôt est prêt à être servi par GitHub Pages :
+
+1. *Settings → General → Danger Zone → Change visibility → Public* (GitHub Pages n'est gratuit que pour un dépôt public).
+2. *Settings → Pages* : Source *Deploy from a branch*, branche `main`, dossier `/ (root)`, puis *Save*.
+3. Au bout d'une minute environ, l'app est sur https://absolutenorm.github.io/calcul-mental/.
+4. Sur l'iPad, ouvre cette adresse dans **Safari**, puis *Partager → Sur l'écran d'accueil*. Pareil sur l'iPhone.
+
+**Synchro de la PWA** : *Réglages → Synchronisation* utilise un gist privé de ton compte GitHub. Il faut un jeton *classic* qui n'a que le droit **gist** ; l'app explique comment le créer. Colle le même jeton sur chaque appareil.
+
+**Mises à jour** : il suffit de modifier les fichiers du dépôt. L'app récupère la nouvelle version au lancement suivant avec une connexion.
+
+## Fichiers
+
+| Chemin | Contenu |
+|---|---|
+| `index.html`, `style.css`, `js/` | l'app (aucune compilation nécessaire) |
+| `data.json` | les 557 énoncés et réponses, en LaTeX |
+| `vendor/katex/` | KaTeX, le moteur d'affichage des formules, inclus pour marcher hors ligne |
+| `sw.js`, `manifest.webmanifest`, `icons/` | ce qui rend l'app installable et utilisable hors ligne |
+| `src/chNN.txt` | source lisible des énoncés, un fichier par chapitre |
+| `tools/` | `build.mjs` reconstruit `data.json` depuis `src/` ; `check.mjs` produit une planche à relire contre le PDF |
+
+**Corriger ou ajouter un calcul** :
+1. Modifie `src/chNN.txt` (le format est décrit en tête de `tools/lib.mjs`).
+2. Lance `cd tools && npm install && npm install playwright && cd .. && node tools/build.mjs`.
+
+## Données
+- **Stockage** : tout est gardé sur l'appareil (localStorage) et copié dans le cloud (compte Claude ou gist GitHub).
+- **Fusion** : les appareils fusionnent leurs sessions sans s'écraser.
+- **Sauvegarde** : *Réglages → Sauvegarde* exporte ou importe un fichier JSON.

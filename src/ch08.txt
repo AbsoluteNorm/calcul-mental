@@ -1,0 +1,109 @@
+# 8 | Équivalents | Donner un équivalent simple au point indiqué.
+@ 8.1 | 1
+Q: $\ln(1+x)-x$ en $0$
+A: $-\dfrac{x^2}{2}$
+@ 8.2 | 1
+Q: $\sin x-x$ en $0$
+A: $-\dfrac{x^3}{6}$
+@ 8.3 | 1
+Q: $\tan x-\sin x$ en $0$
+A: $\dfrac{x^3}{2}$
+@ 8.4 | 1
+Q: $\sqrt{1+x}-1-\dfrac{x}{2}$ en $0$
+A: $-\dfrac{x^2}{8}$
+@ 8.5 | 1
+Q: $\ln(\cos x)$ en $0$
+A: $-\dfrac{x^2}{2}$
+@ 8.6 | 1
+Q: $\arctan x-x$ en $0$
+A: $-\dfrac{x^3}{3}$
+@ 8.7 | 1
+Q: $\sh x-\sin x$ en $0$
+A: $\dfrac{x^3}{3}$
+@ 8.8 | 1
+Q: $\cos x-1+\dfrac{x^2}{2}$ en $0$
+A: $\dfrac{x^4}{24}$
+@ 8.9 | 1
+Q: $1-\cos(\sin x)$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.10 | 2
+Q: $x^x-1$ en $0^+$
+A: $x\ln x$
+@ 8.11 | 2
+Q: $x^{\sin x}-1$ en $0^+$
+A: $x\ln x$
+@ 8.12 | 2
+Q: $\ln(\sin x)$ en $0^+$
+A: $\ln x$
+@ 8.13 | 2
+Q: $\arccos(1-x)$ en $0^+$
+A: $\sqrt{2x}$
+@ 8.14 | 2
+Q: $\tan\dfrac{\pi x}{2}$ en $1^-$
+A: $\dfrac{2}{\pi(1-x)}$
+@ 8.15 | 2
+Q: $e^{\sin x}-e^{\tan x}$ en $0$
+A: $-\dfrac{x^3}{2}$
+@ 8.16 | 3
+Q: $\tan(\sin x)-\sin(\tan x)$ en $0$
+A: $\dfrac{x^7}{30}$
+@ 8.17 | 2
+Q: $\int_0^x\sin(t^2)\,\dd t$ en $0$
+A: $\dfrac{x^3}{3}$
+@ 8.18 | 1
+Q: $\ln(1+x^2)$ en $+\infty$
+A: $2\ln x$
+@ 8.19 | 1
+Q: $\sqrt{x^2+1}-x$ en $+\infty$
+A: $\dfrac{1}{2x}$
+@ 8.20 | 2
+Q: $x\left(e^{1/x}-1\right)-1$ en $+\infty$
+A: $\dfrac{1}{2x}$
+@ 8.21 | 3
+Q: $\int_x^{+\infty}e^{-t^2}\,\dd t$ en $+\infty$
+A: $\dfrac{e^{-x^2}}{2x}$
+@ 8.22 | 1
+Q: $\ln(n+1)-\ln n$
+A: $\dfrac{1}{n}$
+@ 8.23 | 1
+Q: $\sqrt{n+1}-\sqrt{n}$
+A: $\dfrac{1}{2\sqrt{n}}$
+@ 8.24 | 1
+Q: $\sqrt[n]{n}-1$
+A: $\dfrac{\ln n}{n}$
+@ 8.25 | 1
+Q: $\arctan n-\dfrac{\pi}{2}$
+A: $-\dfrac{1}{n}$
+@ 8.26 | 2
+Q: $\sin\dfrac{\pi n}{n+1}$
+A: $\dfrac{\pi}{n}$
+@ 8.27 | 2
+Q: $\sin\dfrac{1}{n}-\tan\dfrac{1}{n}$
+A: $-\dfrac{1}{2n^3}$
+@ 8.28 | 2
+Q: $\left(1+\dfrac{1}{n}\right)^n-e$
+A: $-\dfrac{e}{2n}$
+@ 8.29 | 3
+Q: $\left(1+\dfrac{1}{n}\right)^{n^2}$
+A: $e^{n-\frac{1}{2}}$
+@ 8.30 | 3
+Q: $(n+1)^{\frac{1}{n+1}}-n^{\frac{1}{n}}$
+A: $-\dfrac{\ln n}{n^2}$
+@ 8.31 | 1
+Q: $\sum_{k=1}^{n}k^2$
+A: $\dfrac{n^3}{3}$
+@ 8.32 | 1
+Q: $\sum_{k=1}^{n}\dfrac{1}{k}$
+A: $\ln n$
+@ 8.33 | 2
+Q: $\sum_{k=1}^{n}\sqrt{k}$
+A: $\dfrac{2}{3}n^{3/2}$
+@ 8.34 | 2
+Q: $\sum_{k=n}^{+\infty}\dfrac{1}{k^2}$
+A: $\dfrac{1}{n}$
+@ 8.35 | 2
+Q: $\ln(n!)$
+A: $n\ln n$
+@ 8.36 | 3
+Q: $\binom{2n}{n}$
+A: $\dfrac{4^n}{\sqrt{\pi n}}$

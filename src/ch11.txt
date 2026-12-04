@@ -1,0 +1,184 @@
+# 11 | Équations | Résoudre dans $\R$, sauf mention de $\C$ ($k\in\Z$).
+## Équations algébriques, exponentielles et logarithmiques
+@ 11.1 | 1
+Q: $x^3-6x^2+11x-6=0$
+A: $\{1,2,3\}$
+@ 11.2 | 1
+Q: $x^4-5x^2+4=0$
+A: $\{-2,-1,1,2\}$
+@ 11.3 | 1
+Q: $x^3-7x+6=0$
+A: $\{-3,1,2\}$
+@ 11.4 | 2
+Q: $2x^3-3x^2-3x+2=0$
+A: $\left\{-1,\frac{1}{2},2\right\}$
+H: équation réciproque
+@ 11.5 | 3
+Q: $x^4-2x^3-x^2-2x+1=0$
+A: $\left\{\frac{3\pm\sqrt{5}}{2}\right\}$
+H: poser $X=x+\frac{1}{x}$
+@ 11.6 | 1
+Q: $|x-1|+|x+2|=5$
+A: $\{-3,2\}$
+@ 11.7 | 1
+Q: $\sqrt{x+5}=x-1$
+A: $\{4\}$
+H: $-1$ est à rejeter
+@ 11.8 | 2
+Q: $\sqrt{x+3}+\sqrt{x-2}=5$
+A: $\{6\}$
+@ 11.9 | 1
+Q: $e^{2x}-3e^x+2=0$
+A: $\{0,\ln 2\}$
+@ 11.10 | 1
+Q: $4^x-3\cdot 2^{x+1}+8=0$
+A: $\{1,2\}$
+@ 11.11 | 1
+Q: $2^x+2^{-x}=\frac{5}{2}$
+A: $\{-1,1\}$
+@ 11.12 | 1
+Q: $\ch x=\frac{5}{4}$
+A: $\{-\ln 2,\ln 2\}$
+@ 11.13 | 1
+Q: $\sh x=\frac{3}{4}$
+A: $\{\ln 2\}$
+@ 11.14 | 1
+Q: $\ln x+\ln(x-1)=\ln 6$
+A: $\{3\}$
+@ 11.15 | 1
+Q: $\log_2 x+\log_4 x=6$
+A: $\{16\}$
+@ 11.16 | 2
+Q: $x^{\ln x}=e^4$
+A: $\{e^{-2},e^2\}$
+@ 11.17 | 2
+Q: $x^{\sqrt{x}}=\left(\sqrt{x}\right)^x$, $x>0$
+A: $\{1,4\}$
+@ 11.18 | 3
+Q: $x^x=\frac{1}{\sqrt{2}}$, $x>0$
+A: $\left\{\frac{1}{4},\frac{1}{2}\right\}$
+@ 11.19 | 1
+Q: $e^x=1+x$
+A: $\{0\}$
+H: convexité
+## Équations trigonométriques
+@ 11.20 | 1
+Q: $\cos x=\sin 2x$
+A: $\frac{\pi}{2}+k\pi,\ \frac{\pi}{6}+2k\pi,\ \frac{5\pi}{6}+2k\pi$
+@ 11.21 | 1
+Q: $\cos x+\sin x=1$
+A: $2k\pi,\ \frac{\pi}{2}+2k\pi$
+@ 11.22 | 2
+Q: $\sqrt{3}\cos x-\sin x=\sqrt{2}$
+A: $\frac{\pi}{12}+2k\pi,\ -\frac{5\pi}{12}+2k\pi$
+@ 11.23 | 1
+Q: $2\sin^2 x-3\sin x+1=0$
+A: $\frac{\pi}{2}+2k\pi,\ \frac{\pi}{6}+2k\pi,\ \frac{5\pi}{6}+2k\pi$
+@ 11.24 | 2
+Q: $\sin x+\sin 2x+\sin 3x=0$
+A: $\frac{k\pi}{2},\ \pm\frac{2\pi}{3}+2k\pi$
+@ 11.25 | 2
+Q: $\cos 3x=\cos x$
+A: $\frac{k\pi}{2}$
+@ 11.26 | 3
+Q: $\tan x=\tan 3x$
+A: $k\pi$ ($\frac{\pi}{2}+k\pi$ exclus)
+@ 11.27 | 1
+Q: $\arcsin x=\arccos x$
+A: $\left\{\frac{\sqrt{2}}{2}\right\}$
+@ 11.28 | 2
+Q: $\arctan x+\arctan 2x=\frac{\pi}{4}$
+A: $\left\{\frac{\sqrt{17}-3}{4}\right\}$
+@ 11.29 | 3
+Q: $\arctan(x-1)+\arctan x+\arctan(x+1)=\frac{\pi}{2}$
+A: $\left\{\frac{\sqrt{6}}{3}\right\}$
+H: unique par stricte croissance
+## Équations dans $\C$
+@ 11.30 | 1
+Q: $z^2=i$
+A: $\pm\frac{1+i}{\sqrt{2}}$
+@ 11.31 | 1
+Q: $z^2=3-4i$
+A: $\pm(2-i)$
+@ 11.32 | 1
+Q: $z^2-(1+i)z+i=0$
+A: $\{1,i\}$
+@ 11.33 | 2
+Q: $z^2-(3+4i)z-1+5i=0$
+A: $\{1+i,\ 2+3i\}$
+@ 11.34 | 1
+Q: $z^4=-4$
+A: $\{\pm 1\pm i\}$
+@ 11.35 | 2
+Q: $z^3=8i$
+A: $\{-2i,\ \pm\sqrt{3}+i\}$
+@ 11.36 | 1
+Q: $z^2+z+1=0$
+A: $\{j,j^2\}=\left\{\frac{-1\pm i\sqrt{3}}{2}\right\}$
+@ 11.37 | 2
+Q: $\bar z=z^2$
+A: $\{0,1,j,j^2\}$
+@ 11.38 | 1
+Q: $|z-1|=|z+i|$ (ensemble des $z$)
+A: droite $y=-x$
+@ 11.39 | 2
+Q: $z+\frac{1}{z}=2\cos\theta$
+A: $\{e^{i\theta},e^{-i\theta}\}$
+@ 11.40 | 3
+Q: $(z+1)^n=(z-1)^n$, $n\geqslant 2$
+A: $-i\cot\frac{k\pi}{n}$, $k\in\llbracket 1,n-1\rrbracket$
+@ 11.41 | 3
+Q: $z^5=\bar z$
+A: $\{0\}\cup\{e^{ik\pi/3},\ k\in\llbracket 0,5\rrbracket\}$
+## Équations différentielles
+@ 11.42 | 1
+Q: $y'=2y$, $y(0)=3$
+A: $y=3e^{2x}$
+@ 11.43 | 1
+Q: $y'+y=x$
+A: $y=x-1+Ce^{-x}$
+@ 11.44 | 1
+Q: $y'+y=e^{-x}$
+A: $y=(x+C)e^{-x}$
+@ 11.45 | 1
+Q: $y'-2xy=0$
+A: $y=Ce^{x^2}$
+@ 11.46 | 1
+Q: $xy'-y=x^2$ sur $\R_+^*$
+A: $y=x^2+Cx$
+@ 11.47 | 2
+Q: $(1+x^2)y'+2xy=1$
+A: $y=\frac{x+C}{1+x^2}$
+@ 11.48 | 2
+Q: $y'+y\tan x=\cos x$ sur $\left]-\frac{\pi}{2},\frac{\pi}{2}\right[$
+A: $y=(x+C)\cos x$
+@ 11.49 | 2
+Q: $y'=y^2$, $y(0)=1$
+A: $y=\frac{1}{1-x}$ sur $\left]-\infty,1\right[$
+@ 11.50 | 1
+Q: $y''-3y'+2y=0$
+A: $y=Ae^x+Be^{2x}$
+@ 11.51 | 1
+Q: $y''-2y'+y=0$
+A: $y=(A+Bx)e^x$
+@ 11.52 | 1
+Q: $y''+4y=0$, $y(0)=1$, $y'(0)=2$
+A: $y=\cos 2x+\sin 2x$
+@ 11.53 | 1
+Q: $y''+2y'+5y=0$
+A: $y=e^{-x}(A\cos 2x+B\sin 2x)$
+@ 11.54 | 1
+Q: $y''+y=x$
+A: $y=x+A\cos x+B\sin x$
+@ 11.55 | 2
+Q: $y''-y=e^x$
+A: $y=\frac{x}{2}e^x+Ae^x+Be^{-x}$
+@ 11.56 | 2
+Q: $y''+y=\cos x$
+A: $y=\frac{x}{2}\sin x+A\cos x+B\sin x$
+@ 11.57 | 3
+Q: $y''-2y'+y=e^x$
+A: $y=\left(\frac{x^2}{2}+Ax+B\right)e^x$
+@ 11.58 | 2
+Q: $y''+y'-2y=4x$
+A: $y=-2x-1+Ae^x+Be^{-2x}$

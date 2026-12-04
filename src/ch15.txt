@@ -1,0 +1,101 @@
+# 15 | Changement de variable | Calculer (le changement de variable est à trouver).
+@ 15.1 | 1
+Q: $\int_0^1 \sqrt{1-x^2}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $x=\sin t$
+@ 15.2 | 1
+Q: $\int_0^a \sqrt{a^2-x^2}\,\dd x$, $a>0$
+A: $\dfrac{\pi a^2}{4}$
+@ 15.3 | 1
+Q: $\int_0^{\pi/2} \frac{\cos x}{1+\sin^2 x}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $u=\sin x$
+@ 15.4 | 1
+Q: $\int_1^4 \frac{1}{\sqrt{x}\,(1+\sqrt{x})}\,\dd x$
+A: $2\ln\dfrac{3}{2}$
+H: $u=\sqrt{x}$
+@ 15.5 | 1
+Q: $\int_0^1 \frac{1}{1+\sqrt{x}}\,\dd x$
+A: $2-2\ln 2$
+@ 15.6 | 2
+Q: $\int_0^1 \frac{\sqrt{x}}{1+x}\,\dd x$
+A: $2-\dfrac{\pi}{2}$
+@ 15.7 | 1
+Q: $\int_0^1 e^{\sqrt{x}}\,\dd x$
+A: $2$
+@ 15.8 | 2
+Q: $\int_0^{+\infty} e^{-\sqrt{x}}\,\dd x$
+A: $2$
+@ 15.9 | 1
+Q: $\int_0^1 x\sqrt{1-x}\,\dd x$
+A: $\dfrac{4}{15}$
+H: $u=1-x$
+@ 15.10 | 2
+Q: $\int_0^1 \frac{x^3}{\sqrt{1-x^2}}\,\dd x$
+A: $\dfrac{2}{3}$
+@ 15.11 | 1
+Q: $\int_0^1 \frac{x}{1+x^4}\,\dd x$
+A: $\dfrac{\pi}{8}$
+H: $u=x^2$
+@ 15.12 | 1
+Q: $\int_1^e \frac{1}{x\left(1+\ln^2 x\right)}\,\dd x$
+A: $\dfrac{\pi}{4}$
+@ 15.13 | 2
+Q: $\int_0^1 \frac{1}{e^x+e^{-x}}\,\dd x$
+A: $\arctan e-\dfrac{\pi}{4}$
+H: $u=e^x$
+@ 15.14 | 2
+Q: $\int_0^{\ln 2} \sqrt{e^x-1}\,\dd x$
+A: $2-\dfrac{\pi}{2}$
+H: $u=\sqrt{e^x-1}$
+@ 15.15 | 2
+Q: $\int_0^{\pi/4} \frac{1}{\cos x}\,\dd x$
+A: $\ln\left(1+\sqrt{2}\right)$
+@ 15.16 | 2
+Q: $\int_0^{\pi/2} \frac{1}{2+\cos x}\,\dd x$
+A: $\dfrac{\pi}{3\sqrt{3}}$
+H: $t=\tan\frac{x}{2}$
+@ 15.17 | 2
+Q: $\int_0^{\pi/2} \frac{1}{1+\sin x}\,\dd x$
+A: $1$
+@ 15.18 | 2
+Q: $\int_0^1 \frac{1}{\sqrt{x(1-x)}}\,\dd x$
+A: $\pi$
+H: $x=\sin^2 t$
+@ 15.19 | 2
+Q: $\int_1^{+\infty} \frac{1}{x\sqrt{x^2-1}}\,\dd x$
+A: $\dfrac{\pi}{2}$
+H: $x=\frac{1}{t}$
+@ 15.20 | 2
+Q: $\int_0^{+\infty} \frac{1}{(1+x^2)^2}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $x=\tan t$
+@ 15.21 | 3
+Q: $\int_0^1 \sqrt{1+x^2}\,\dd x$
+A: $\dfrac{\sqrt{2}+\ln\left(1+\sqrt{2}\right)}{2}$
+H: $x=\sh t$
+@ 15.22 | 2
+Q: $\int_{1/2}^2 \frac{\ln x}{1+x^2}\,\dd x$
+A: $0$
+H: $x=\frac{1}{t}$
+@ 15.23 | 3
+Q: $\int_0^{\pi} \frac{x\sin x}{1+\cos^2 x}\,\dd x$
+A: $\dfrac{\pi^2}{4}$
+H: $x=\pi-t$
+@ 15.24 | 3
+Q: $\int_0^{\pi/4} \ln(1+\tan x)\,\dd x$
+A: $\dfrac{\pi\ln 2}{8}$
+H: $x=\frac{\pi}{4}-t$
+@ 15.25 | 3
+Q: $\int_0^1 \frac{\ln(1+x)}{1+x^2}\,\dd x$
+A: $\dfrac{\pi\ln 2}{8}$
+H: $x=\tan t$
+@ 15.26 | 3
+Q: $\int_0^{\pi/2} \ln(\sin x)\,\dd x$
+A: $-\dfrac{\pi\ln 2}{2}$
+@ 15.27 | 3
+Q: $\int_0^{+\infty} \frac{1}{1+x^4}\,\dd x$
+A: $\dfrac{\pi}{2\sqrt{2}}$
+@ 15.28 | 1
+Q: $\int_0^{\pi/2} \sin^n x\cos x\,\dd x$, $n\in\N$
+A: $\dfrac{1}{n+1}$

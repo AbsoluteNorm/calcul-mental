@@ -1,0 +1,143 @@
+# 7 | Limites | Déterminer les limites suivantes.
+## Limites de fonctions
+@ 7.1 | 1
+Q: $\lim_{x\to0}\dfrac{\sin x-x}{x^3}$
+A: $-\dfrac{1}{6}$
+@ 7.2 | 1
+Q: $\lim_{x\to0}\dfrac{\tan x-\sin x}{x^3}$
+A: $\dfrac{1}{2}$
+@ 7.3 | 1
+Q: $\lim_{x\to0}\dfrac{e^x-1-x}{x^2}$
+A: $\dfrac{1}{2}$
+@ 7.4 | 1
+Q: $\lim_{x\to0}\dfrac{\arcsin x-x}{x^3}$
+A: $\dfrac{1}{6}$
+@ 7.5 | 1
+Q: $\lim_{x\to0}\dfrac{\ch x-\cos x}{x^2}$
+A: $1$
+@ 7.6 | 1
+Q: $\lim_{x\to0}\dfrac{\sin 3x}{\tan 5x}$
+A: $\dfrac{3}{5}$
+@ 7.7 | 1
+Q: $\lim_{x\to0}\dfrac{\sqrt{1+x}-\sqrt{1-x}}{x}$
+A: $1$
+@ 7.8 | 1
+Q: $\lim_{x\to0}\dfrac{a^x-b^x}{x}$, $a,b>0$
+A: $\ln\dfrac{a}{b}$
+@ 7.9 | 1
+Q: $\lim_{x\to1}\dfrac{x^n-1}{x-1}$
+A: $n$
+@ 7.10 | 1
+Q: $\lim_{x\to\pi/2}\left(\dfrac{\pi}{2}-x\right)\tan x$
+A: $1$
+@ 7.11 | 2
+Q: $\lim_{x\to0}\dfrac{\ln(\cos x)}{\ln(\cos 2x)}$
+A: $\dfrac{1}{4}$
+@ 7.12 | 2
+Q: $\lim_{x\to0}\left(\dfrac{1}{\sin^2x}-\dfrac{1}{x^2}\right)$
+A: $\dfrac{1}{3}$
+@ 7.13 | 2
+Q: $\lim_{x\to0}\left(\dfrac{1}{x}-\dfrac{1}{e^x-1}\right)$
+A: $\dfrac{1}{2}$
+@ 7.14 | 2
+Q: $\lim_{x\to0}\dfrac{e^x-e^{\sin x}}{x-\sin x}$
+A: $1$
+@ 7.15 | 2
+Q: $\lim_{x\to0}\dfrac{\sin x-\tan x}{\arcsin x-\arctan x}$
+A: $-1$
+@ 7.16 | 2
+Q: $\lim_{x\to0}(\cos x)^{1/x^2}$
+A: $e^{-1/2}$
+@ 7.17 | 2
+Q: $\lim_{x\to0}\left(\dfrac{\sin x}{x}\right)^{1/x^2}$
+A: $e^{-1/6}$
+@ 7.18 | 2
+Q: $\lim_{x\to0}\left(\dfrac{\tan x}{x}\right)^{1/x^2}$
+A: $e^{1/3}$
+@ 7.19 | 3
+Q: $\lim_{x\to0}\dfrac{(1+x)^{1/x}-e}{x}$
+A: $-\dfrac{e}{2}$
+@ 7.20 | 3
+Q: $\lim_{x\to1}\dfrac{x^x-x}{1-x+\ln x}$
+A: $-2$
+@ 7.21 | 1
+Q: $\lim_{x\to0^+}x^x$
+A: $1$
+@ 7.22 | 1
+Q: $\lim_{x\to0^+}x^{\sin x}$
+A: $1$
+@ 7.23 | 1
+Q: $\lim_{x\to+\infty}\left(1+\dfrac{a}{x}\right)^{bx}$
+A: $e^{ab}$
+@ 7.24 | 1
+Q: $\lim_{x\to+\infty}\left(\dfrac{x}{x+1}\right)^x$
+A: $\dfrac{1}{e}$
+@ 7.25 | 1
+Q: $\lim_{x\to+\infty}x^{1/x}$
+A: $1$
+@ 7.26 | 1
+Q: $\lim_{x\to+\infty}\left(\sqrt{x^2+x}-x\right)$
+A: $\dfrac{1}{2}$
+@ 7.27 | 1
+Q: $\lim_{x\to+\infty}\left(\sqrt[3]{x^3+x^2}-x\right)$
+A: $\dfrac{1}{3}$
+@ 7.28 | 1
+Q: $\lim_{x\to+\infty}x\left(\dfrac{\pi}{2}-\arctan x\right)$
+A: $1$
+@ 7.29 | 2
+Q: $\lim_{x\to+\infty}\left(x-x^2\ln\left(1+\dfrac{1}{x}\right)\right)$
+A: $\dfrac{1}{2}$
+@ 7.30 | 2
+Q: $\lim_{x\to+\infty}x^2\left(e^{1/x}-e^{1/(x+1)}\right)$
+A: $1$
+@ 7.31 | 3
+Q: $\lim_{x\to+\infty}\left(\dfrac{\pi}{2}-\arctan x\right)^{1/\ln x}$
+A: $\dfrac{1}{e}$
+@ 7.32 | 1
+Q: $\lim_{x\to+\infty}\dfrac{\ln(1+e^{2x})}{x}$
+A: $2$
+## Limites de suites
+@ 7.33 | 1
+Q: $\lim_{n\to+\infty}\left(1+\dfrac{1}{n^2}\right)^n$
+A: $1$
+@ 7.34 | 2
+Q: $\lim_{n\to+\infty}\left(\cos\dfrac{1}{n}\right)^{n^2}$
+A: $e^{-1/2}$
+@ 7.35 | 2
+Q: $\lim_{n\to+\infty}n\left(\sqrt[n]{n}-1\right)$
+A: $+\infty$
+H: $\sim\ln n$
+@ 7.36 | 2
+Q: $\lim_{n\to+\infty}n\left(\left(1+\dfrac{1}{n}\right)^n-e\right)$
+A: $-\dfrac{e}{2}$
+@ 7.37 | 3
+Q: $\lim_{n\to+\infty}\left(1+\dfrac{1}{n}\right)^{n^2}e^{-n}$
+A: $e^{-1/2}$
+@ 7.38 | 2
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{1}{n+k}$
+A: $\ln 2$
+H: somme de Riemann
+@ 7.39 | 2
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{n}{n^2+k^2}$
+A: $\dfrac{\pi}{4}$
+@ 7.40 | 2
+Q: $\lim_{n\to+\infty}\dfrac{1}{n}\sum_{k=1}^{n}\sin\dfrac{k\pi}{n}$
+A: $\dfrac{2}{\pi}$
+@ 7.41 | 2
+Q: $\lim_{n\to+\infty}\dfrac{1}{n^{p+1}}\sum_{k=1}^{n}k^p$, $p>0$
+A: $\dfrac{1}{p+1}$
+@ 7.42 | 3
+Q: $\lim_{n\to+\infty}\prod_{k=1}^{n}\left(1+\dfrac{k}{n^2}\right)$
+A: $\sqrt{e}$
+@ 7.43 | 3
+Q: $\lim_{n\to+\infty}\dfrac{\sqrt[n]{n!}}{n}$
+A: $\dfrac{1}{e}$
+@ 7.44 | 3
+Q: $\lim_{n\to+\infty}\left(\dfrac{1}{n}\sum_{k=1}^{n}\sqrt[n]{e^k}\right)$
+A: $e-1$
+@ 7.45 | 2
+Q: $\lim_{n\to+\infty}\int_0^1\dfrac{\dd x}{1+x^n}$
+A: $1$
+@ 7.46 | 3
+Q: $\lim_{n\to+\infty}n\int_0^1\dfrac{x^n}{1+x}\,\dd x$
+A: $\dfrac{1}{2}$

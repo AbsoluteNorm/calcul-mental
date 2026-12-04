@@ -1,0 +1,92 @@
+# 14 | Intégration par parties | Calculer.
+@ 14.1 | 1
+Q: $\int_0^1 xe^x\,\dd x$
+A: $1$
+@ 14.2 | 1
+Q: $\int_1^e \ln x\,\dd x$
+A: $1$
+@ 14.3 | 1
+Q: $\int_0^{\pi} x\sin x\,\dd x$
+A: $\pi$
+@ 14.4 | 1
+Q: $\int_0^{\pi/2} x\cos x\,\dd x$
+A: $\dfrac{\pi}{2}-1$
+@ 14.5 | 1
+Q: $\int_1^e x\ln x\,\dd x$
+A: $\dfrac{e^2+1}{4}$
+@ 14.6 | 1
+Q: $\int_1^e \frac{\ln x}{x^2}\,\dd x$
+A: $1-\dfrac{2}{e}$
+@ 14.7 | 1
+Q: $\int_0^1 \ln(1+x)\,\dd x$
+A: $2\ln 2-1$
+@ 14.8 | 1
+Q: $\int_0^1 \arctan x\,\dd x$
+A: $\dfrac{\pi}{4}-\dfrac{\ln 2}{2}$
+@ 14.9 | 1
+Q: $\int_0^1 \arcsin x\,\dd x$
+A: $\dfrac{\pi}{2}-1$
+@ 14.10 | 2
+Q: $\int_0^1 x^2e^x\,\dd x$
+A: $e-2$
+@ 14.11 | 2
+Q: $\int_0^{\pi/2} x^2\sin x\,\dd x$
+A: $\pi-2$
+@ 14.12 | 2
+Q: $\int_0^{\pi} x^2\cos x\,\dd x$
+A: $-2\pi$
+@ 14.13 | 2
+Q: $\int_1^e \ln^2 x\,\dd x$
+A: $e-2$
+@ 14.14 | 2
+Q: $\int_0^1 x\arctan x\,\dd x$
+A: $\dfrac{\pi}{4}-\dfrac{1}{2}$
+@ 14.15 | 2
+Q: $\int_0^1 x\ln(1+x)\,\dd x$
+A: $\dfrac{1}{4}$
+@ 14.16 | 2
+Q: $\int_0^{\pi/4} \frac{x}{\cos^2 x}\,\dd x$
+A: $\dfrac{\pi}{4}-\dfrac{\ln 2}{2}$
+@ 14.17 | 2
+Q: $\int_0^1 x^3e^{x^2}\,\dd x$
+A: $\dfrac{1}{2}$
+@ 14.18 | 2
+Q: $\int_0^{\pi} e^x\sin x\,\dd x$
+A: $\dfrac{e^{\pi}+1}{2}$
+@ 14.19 | 2
+Q: $\int_0^{\pi/2} e^x\cos x\,\dd x$
+A: $\dfrac{e^{\pi/2}-1}{2}$
+@ 14.20 | 2
+Q: $\int_0^{+\infty} e^{-x}\sin x\,\dd x$
+A: $\dfrac{1}{2}$
+@ 14.21 | 1
+Q: $\int_0^{+\infty} xe^{-2x}\,\dd x$
+A: $\dfrac{1}{4}$
+@ 14.22 | 1
+Q: $\int_0^1 \ln x\,\dd x$
+A: $-1$
+H: intégrale impropre
+@ 14.23 | 3
+Q: $\int_0^1 x^2\arctan x\,\dd x$
+A: $\dfrac{\pi}{12}-\dfrac{1}{6}+\dfrac{\ln 2}{6}$
+@ 14.24 | 3
+Q: $\int_1^e \sin(\ln x)\,\dd x$
+A: $\dfrac{e(\sin 1-\cos 1)+1}{2}$
+@ 14.25 | 2
+Q: $\int_0^1 x^n\ln x\,\dd x$, $n\in\N$
+A: $-\dfrac{1}{(n+1)^2}$
+@ 14.26 | 2
+Q: $\int_0^{+\infty} x^ne^{-x}\,\dd x$, $n\in\N$
+A: $n!$
+@ 14.27 | 3
+Q: $\int_0^1 (\ln x)^n\,\dd x$, $n\in\N$
+A: $(-1)^nn!$
+@ 14.28 | 3
+Q: $\int_0^1 x^p(1-x)^q\,\dd x$, $p,q\in\N$
+A: $\dfrac{p!\,q!}{(p+q+1)!}$
+@ 14.29 | 2
+Q: $W_n=\int_0^{\pi/2} \sin^n x\,\dd x$ : relation entre $W_{n+2}$ et $W_n$ ; $W_4$, $W_5$
+A: $W_{n+2}=\dfrac{n+1}{n+2}W_n$ ; $W_4=\dfrac{3\pi}{16}$, $W_5=\dfrac{8}{15}$
+@ 14.30 | 3
+Q: $W_{2n}=\int_0^{\pi/2} \sin^{2n} x\,\dd x$
+A: $\dfrac{(2n)!}{4^n(n!)^2}\cdot\dfrac{\pi}{2}$

@@ -1,0 +1,121 @@
+# 3 | Inversion de matrices | Justifier l'inversibilité et donner l'inverse (paramètres supposés admissibles).
+
+@ 3.1 | 1
+Q: $\begin{pmatrix}2&5\\1&3\end{pmatrix}$
+A: $\begin{pmatrix}3&-5\\-1&2\end{pmatrix}$
+
+@ 3.2 | 1
+Q: $\begin{pmatrix}1&2\\3&4\end{pmatrix}$
+A: $\dfrac{1}{2}\begin{pmatrix}-4&2\\3&-1\end{pmatrix}$
+
+@ 3.3 | 1
+Q: $\begin{pmatrix}3&1\\5&2\end{pmatrix}$
+A: $\begin{pmatrix}2&-1\\-5&3\end{pmatrix}$
+
+@ 3.4 | 1
+Q: $\begin{pmatrix}a&b\\c&d\end{pmatrix}$, $ad-bc\neq0$
+A: $\dfrac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$
+
+@ 3.5 | 1
+Q: $\begin{pmatrix}a&b\\-b&a\end{pmatrix}$, $(a,b)\neq(0,0)$
+A: $\dfrac{1}{a^2+b^2}\begin{pmatrix}a&-b\\b&a\end{pmatrix}$
+
+@ 3.6 | 1
+Q: $\begin{pmatrix}1&m\\m&1\end{pmatrix}$, $m\neq\pm1$
+A: $\dfrac{1}{1-m^2}\begin{pmatrix}1&-m\\-m&1\end{pmatrix}$
+
+@ 3.7 | 1
+Q: $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$
+A: $\begin{pmatrix}\cos\theta&\sin\theta\\-\sin\theta&\cos\theta\end{pmatrix}$
+
+@ 3.8 | 1
+Q: $\begin{pmatrix}\ch a&\sh a\\\sh a&\ch a\end{pmatrix}$
+A: $\begin{pmatrix}\ch a&-\sh a\\-\sh a&\ch a\end{pmatrix}$
+
+@ 3.9 | 2
+Q: $\begin{pmatrix}1&\frac{1}{2}\\\frac{1}{2}&\frac{1}{3}\end{pmatrix}$
+A: $\begin{pmatrix}4&-6\\-6&12\end{pmatrix}$
+
+@ 3.10 | 2
+Q: $\begin{pmatrix}1&i\\-i&2\end{pmatrix}$
+A: $\begin{pmatrix}2&-i\\i&1\end{pmatrix}$
+
+@ 3.11 | 1
+Q: $\begin{pmatrix}1&1&1\\0&1&1\\0&0&1\end{pmatrix}$
+A: $\begin{pmatrix}1&-1&0\\0&1&-1\\0&0&1\end{pmatrix}$
+
+@ 3.12 | 1
+Q: $\begin{pmatrix}2&0&0\\0&0&3\\0&4&0\end{pmatrix}$
+A: $\dfrac{1}{12}\begin{pmatrix}6&0&0\\0&0&3\\0&4&0\end{pmatrix}$
+
+@ 3.13 | 1
+Q: $\begin{pmatrix}1&2&0\\2&5&0\\0&0&3\end{pmatrix}$
+A: $\dfrac{1}{3}\begin{pmatrix}15&-6&0\\-6&3&0\\0&0&1\end{pmatrix}$
+
+@ 3.14 | 2
+Q: $\begin{pmatrix}1&a&b\\0&1&c\\0&0&1\end{pmatrix}$
+A: $\begin{pmatrix}1&-a&ac-b\\0&1&-c\\0&0&1\end{pmatrix}$
+
+@ 3.15 | 2
+Q: $\begin{pmatrix}1&0&0\\a&1&0\\b&c&1\end{pmatrix}$
+A: $\begin{pmatrix}1&0&0\\-a&1&0\\ac-b&-c&1\end{pmatrix}$
+
+@ 3.16 | 2
+Q: $\begin{pmatrix}1&2&3\\0&1&4\\5&6&0\end{pmatrix}$
+A: $\begin{pmatrix}-24&18&5\\20&-15&-4\\-5&4&1\end{pmatrix}$
+
+@ 3.17 | 2
+Q: $\begin{pmatrix}2&1&1\\1&2&1\\1&1&2\end{pmatrix}$
+A: $\dfrac{1}{4}\begin{pmatrix}3&-1&-1\\-1&3&-1\\-1&-1&3\end{pmatrix}$
+
+@ 3.18 | 2
+Q: $\begin{pmatrix}0&1&1\\1&0&1\\1&1&0\end{pmatrix}$
+A: $\dfrac{1}{2}\begin{pmatrix}-1&1&1\\1&-1&1\\1&1&-1\end{pmatrix}$
+
+@ 3.19 | 2
+Q: $\begin{pmatrix}1&1&0\\0&1&1\\1&0&1\end{pmatrix}$
+A: $\dfrac{1}{2}\begin{pmatrix}1&-1&1\\1&1&-1\\-1&1&1\end{pmatrix}$
+
+@ 3.20 | 2
+Q: $\begin{pmatrix}1&1&0\\1&2&1\\0&1&2\end{pmatrix}$
+A: $\begin{pmatrix}3&-2&1\\-2&2&-1\\1&-1&1\end{pmatrix}$
+
+@ 3.21 | 3
+Q: $\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix}$
+A: $\dfrac{1}{4}\begin{pmatrix}3&2&1\\2&4&2\\1&2&3\end{pmatrix}$
+
+@ 3.22 | 1
+Q: $\begin{pmatrix}1&1&1&1\\0&1&1&1\\0&0&1&1\\0&0&0&1\end{pmatrix}$
+A: $\begin{pmatrix}1&-1&0&0\\0&1&-1&0\\0&0&1&-1\\0&0&0&1\end{pmatrix}$
+
+@ 3.23 | 2
+Q: $\begin{pmatrix}1&-1&0&0\\0&1&-1&0\\0&0&1&-1\\0&0&0&1\end{pmatrix}$
+A: $\begin{pmatrix}1&1&1&1\\0&1&1&1\\0&0&1&1\\0&0&0&1\end{pmatrix}$
+
+@ 3.24 | 2
+Q: $\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix}$
+A: $\dfrac{1}{4}\begin{pmatrix}1&1&1&1\\1&1&-1&-1\\1&-1&1&-1\\1&-1&-1&1\end{pmatrix}$
+
+@ 3.25 | 2
+Q: $\begin{pmatrix}1&2&0&0\\3&4&0&0\\0&0&2&1\\0&0&1&1\end{pmatrix}$
+A: $\dfrac{1}{2}\begin{pmatrix}-4&2&0&0\\3&-1&0&0\\0&0&2&-2\\0&0&-2&4\end{pmatrix}$
+
+@ 3.26 | 1
+Q: $N\in\mathcal{M}_n(\R)$, $N^3=0$ : inverse de $I_n+N$
+A: $I_n-N+N^2$
+
+@ 3.27 | 1
+Q: $A$ telle que $A^2-3A+2I_n=0$ : exprimer $A^{-1}$
+A: $A^{-1}=\dfrac{1}{2}(3I_n-A)$
+
+@ 3.28 | 3
+Q: $\begin{pmatrix}\lambda&1&1\\1&\lambda&1\\1&1&\lambda\end{pmatrix}$
+A: $\lambda\notin\{1,-2\}$ : $\dfrac{(\lambda+2)I_3-J}{(\lambda-1)(\lambda+2)}$, soit $\dfrac{1}{(\lambda-1)(\lambda+2)}\begin{pmatrix}\lambda+1&-1&-1\\-1&\lambda+1&-1\\-1&-1&\lambda+1\end{pmatrix}$
+
+@ 3.29 | 2
+Q: Pour quels $\lambda$ la matrice $\begin{pmatrix}1&\lambda&1\\\lambda&1&\lambda\\1&\lambda&1\end{pmatrix}$ est-elle inversible ?
+A: Aucun : $L_1=L_3$
+
+@ 3.30 | 3
+Q: $\begin{pmatrix}1&1&1\\1&j&j^2\\1&j^2&j\end{pmatrix}$, $j=e^{2i\pi/3}$
+A: $\dfrac{1}{3}\begin{pmatrix}1&1&1\\1&j^2&j\\1&j&j^2\end{pmatrix}$

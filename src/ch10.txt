@@ -1,0 +1,125 @@
+# 10 | Suites : forme explicite | Exprimer $u_n$ en fonction de $n$.
+## Suites arithmético-géométriques et assimilées
+@ 10.1 | 1
+Q: $u_0=5$, $u_{n+1}=3u_n-2$
+A: $u_n=1+4\cdot 3^n$
+@ 10.2 | 1
+Q: $u_0=0$, $u_{n+1}=\dfrac{u_n}{2}+3$
+A: $u_n=6\left(1-2^{-n}\right)$
+@ 10.3 | 1
+Q: $u_0=1$, $u_{n+1}=-2u_n+3$
+A: $u_n=1$
+@ 10.4 | 2
+Q: $u_0=0$, $u_{n+1}=2u_n+n$
+A: $u_n=2^n-n-1$
+@ 10.5 | 2
+Q: $u_0=0$, $u_{n+1}=2u_n+3^n$
+A: $u_n=3^n-2^n$
+@ 10.6 | 2
+Q: $u_0=0$, $u_{n+1}=2u_n+2^n$
+A: $u_n=n\,2^{n-1}$
+@ 10.7 | 1
+Q: $u_0=0$, $u_{n+1}=u_n+2n+1$
+A: $u_n=n^2$
+@ 10.8 | 1
+Q: $u_0=0$, $u_{n+1}=u_n+(n+1)^2$
+A: $u_n=\dfrac{n(n+1)(2n+1)}{6}$
+@ 10.9 | 1
+Q: $u_0=1$, $u_{n+1}=2(n+1)u_n$
+A: $u_n=2^n\,n!$
+@ 10.10 | 2
+Q: $u_0=a$, $u_{n+1}=(n+1)u_n+(n+1)!$
+A: $u_n=n!\,(a+n)$
+## Récurrences linéaires d'ordre 2 (et 3)
+@ 10.11 | 1
+Q: $u_0=1$, $u_1=4$, $u_{n+2}=5u_{n+1}-6u_n$
+A: $u_n=2\cdot 3^n-2^n$
+@ 10.12 | 1
+Q: $u_0=1$, $u_1=4$, $u_{n+2}=4u_{n+1}-4u_n$
+A: $u_n=(n+1)2^n$
+@ 10.13 | 1
+Q: $u_0=1$, $u_1=6$, $u_{n+2}=6u_{n+1}-9u_n$
+A: $u_n=(n+1)3^n$
+@ 10.14 | 1
+Q: $u_0=0$, $u_1=1$, $u_{n+2}=u_{n+1}+u_n$
+A: $u_n=\dfrac{1}{\sqrt{5}}\left(\varphi^n-\psi^n\right)$, $\varphi=\dfrac{1+\sqrt{5}}{2}$, $\psi=\dfrac{1-\sqrt{5}}{2}$
+@ 10.15 | 1
+Q: $u_0=1$, $u_1=0$, $u_{n+2}=-u_n$
+A: $u_n=\cos\dfrac{n\pi}{2}$
+@ 10.16 | 2
+Q: $u_0=0$, $u_1=1$, $u_{n+2}=\dfrac{u_{n+1}+u_n}{2}$
+A: $u_n=\dfrac{2}{3}\left(1-\left(-\dfrac{1}{2}\right)^n\right)$
+@ 10.17 | 2
+Q: $u_0=1$, $u_1=1$, $u_{n+2}=2u_{n+1}-2u_n$
+A: $u_n=2^{n/2}\cos\dfrac{n\pi}{4}$
+@ 10.18 | 2
+Q: $u_0=0$, $u_1=1$, $u_{n+2}=u_{n+1}-u_n$
+A: $u_n=\dfrac{2}{\sqrt{3}}\sin\dfrac{n\pi}{3}$
+@ 10.19 | 2
+Q: $u_0=0$, $u_1=0$, $u_{n+2}=3u_{n+1}-2u_n+1$
+A: $u_n=2^n-n-1$
+@ 10.20 | 2
+Q: $u_0=0$, $u_1=1$, $u_2=4$, $u_{n+3}=3u_{n+2}-3u_{n+1}+u_n$
+A: $u_n=n^2$
+@ 10.21 | 2
+Q: $u_0=2$, $u_1=2\cos\theta$, $u_{n+2}=2\cos\theta\,u_{n+1}-u_n$
+A: $u_n=2\cos(n\theta)$
+## Suites homographiques, produits, systèmes
+@ 10.22 | 1
+Q: $u_0=1$, $u_{n+1}=\dfrac{u_n}{1+u_n}$
+A: $u_n=\dfrac{1}{n+1}$
+@ 10.23 | 2
+Q: $u_0=\dfrac{1}{2}$, $u_{n+1}=\dfrac{2u_n}{1+u_n}$
+A: $u_n=\dfrac{2^n}{2^n+1}$
+@ 10.24 | 3
+Q: $u_0=0$, $u_{n+1}=\dfrac{2u_n+1}{u_n+2}$
+A: $u_n=\dfrac{3^n-1}{3^n+1}$
+@ 10.25 | 3
+Q: $u_0=2$, $u_{n+1}=\dfrac{3u_n-1}{u_n+1}$
+A: $u_n=\dfrac{n+4}{n+2}$
+@ 10.26 | 1
+Q: $u_0=a>0$, $u_{n+1}=u_n^2$
+A: $u_n=a^{2^n}$
+@ 10.27 | 2
+Q: $u_0=1$, $u_{n+1}=e\,u_n^2$
+A: $u_n=e^{2^n-1}$
+@ 10.28 | 3
+Q: $u_0=1$, $u_1=e$, $u_{n+2}=\sqrt{u_{n+1}u_n}$
+A: $u_n=\exp\left(\dfrac{2}{3}\left(1-\left(-\dfrac{1}{2}\right)^n\right)\right)$
+@ 10.29 | 3
+Q: $u_0=\cos\theta$, $u_{n+1}=2u_n^2-1$
+A: $u_n=\cos(2^n\theta)$
+@ 10.30 | 2
+Q: $u_0=1$, $v_0=0$, $\begin{cases}u_{n+1}=2u_n+v_n\\v_{n+1}=u_n+2v_n\end{cases}$
+A: $u_n=\dfrac{3^n+1}{2}$, $v_n=\dfrac{3^n-1}{2}$
+@ 10.31 | 2
+Q: $u_0=1$, $v_0=0$, $\begin{cases}u_{n+1}=\dfrac{u_n+2v_n}{3}\\[2ex]v_{n+1}=\dfrac{2u_n+v_n}{3}\end{cases}$
+A: $u_n=\dfrac{1+(-1/3)^n}{2}$, $v_n=\dfrac{1-(-1/3)^n}{2}$
+## Sommes et produits
+@ 10.32 | 1
+Q: $u_n=\sum_{k=1}^{n}\dfrac{1}{k(k+1)}$
+A: $1-\dfrac{1}{n+1}$
+@ 10.33 | 2
+Q: $u_n=\sum_{k=1}^{n}\dfrac{1}{k(k+1)(k+2)}$
+A: $\dfrac{1}{4}-\dfrac{1}{2(n+1)(n+2)}$
+@ 10.34 | 2
+Q: $u_n=\sum_{k=0}^{n}k\,2^k$
+A: $(n-1)2^{n+1}+2$
+@ 10.35 | 1
+Q: $u_n=\sum_{k=0}^{n}\binom{n}{k}2^k$ et $v_n=\sum_{k=0}^{n}k\binom{n}{k}$
+A: $u_n=3^n$, $v_n=n2^{n-1}$
+@ 10.36 | 2
+Q: $u_n=\sum_{k=0}^{n}\binom{n}{k}^2$
+A: $\binom{2n}{n}$
+@ 10.37 | 2
+Q: $u_n=\sum_{k=0}^{n}\cos(k\theta)$, $\theta\notin 2\pi\Z$
+A: $\dfrac{\sin\frac{(n+1)\theta}{2}}{\sin\frac{\theta}{2}}\cos\dfrac{n\theta}{2}$
+@ 10.38 | 1
+Q: $u_n=\prod_{k=2}^{n}\left(1-\dfrac{1}{k^2}\right)$, $n\geqslant 2$
+A: $\dfrac{n+1}{2n}$
+@ 10.39 | 2
+Q: $u_n=\prod_{k=0}^{n-1}\left(1+x^{2^k}\right)$
+A: $\dfrac{1-x^{2^n}}{1-x}$ ($x\neq 1$)
+@ 10.40 | 3
+Q: $u_n=\prod_{k=1}^{n}\cos\dfrac{x}{2^k}$, $x\notin\pi\Z$
+A: $\dfrac{\sin x}{2^n\sin\frac{x}{2^n}}$

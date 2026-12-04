@@ -1,0 +1,56 @@
+# 16 | Intégrales : autres techniques | Linéarisation, fractions rationnelles, paramètres, limites d’intégrales.
+@ 16.1 | 1
+Q: $\int_0^{\pi} \sin^4 x\,\dd x$
+A: $\dfrac{3\pi}{8}$
+@ 16.2 | 1
+Q: $\int_0^{\pi/2} \sin^2 x\cos^2 x\,\dd x$
+A: $\dfrac{\pi}{16}$
+@ 16.3 | 2
+Q: $\int_0^{2\pi} \sin^2 x\cos^4 x\,\dd x$
+A: $\dfrac{\pi}{8}$
+@ 16.4 | 2
+Q: $\int_0^{\pi} \cos x\cos 2x\cos 3x\,\dd x$
+A: $\dfrac{\pi}{4}$
+@ 16.5 | 2
+Q: $\int_0^{2\pi} \frac{1}{2+\cos x}\,\dd x$
+A: $\dfrac{2\pi}{\sqrt{3}}$
+@ 16.6 | 1
+Q: $\int_0^1 \frac{x^2}{x+1}\,\dd x$
+A: $\ln 2-\dfrac{1}{2}$
+@ 16.7 | 1
+Q: $\int_2^3 \frac{1}{x^2-1}\,\dd x$
+A: $\dfrac{1}{2}\ln\dfrac{3}{2}$
+@ 16.8 | 2
+Q: $\int_1^2 \frac{1}{x^2(x+1)}\,\dd x$
+A: $\dfrac{1}{2}+\ln\dfrac{3}{4}$
+@ 16.9 | 1
+Q: $\int_0^1 \frac{x}{(x+1)^2}\,\dd x$
+A: $\ln 2-\dfrac{1}{2}$
+@ 16.10 | 3
+Q: $\int_0^1 \frac{1}{1+x^3}\,\dd x$
+A: $\dfrac{\ln 2}{3}+\dfrac{\pi}{3\sqrt{3}}$
+@ 16.11 | 3
+Q: $\int_0^1 \frac{x^4(1-x)^4}{1+x^2}\,\dd x$
+A: $\dfrac{22}{7}-\pi$
+@ 16.12 | 2
+Q: $\int_0^{\pi/2} \frac{1}{a^2\cos^2 x+\sin^2 x}\,\dd x$, $a>0$
+A: $\dfrac{\pi}{2a}$
+@ 16.13 | 2
+Q: $\int_0^{+\infty} e^{-ax}\cos(bx)\,\dd x$, $a>0$
+A: $\dfrac{a}{a^2+b^2}$
+@ 16.14 | 3
+Q: $\int_0^1 \frac{x^a-1}{\ln x}\,\dd x$, $a>-1$
+A: $\ln(a+1)$
+H: dériver par rapport à $a$
+@ 16.15 | 3
+Q: $\lim_{n\to+\infty}\int_0^1 x^n\,e^x\,\dd x$ et $\lim_{n\to+\infty} n\int_0^1 x^ne^x\,\dd x$
+A: $0$ ; $e$
+@ 16.16 | 1
+Q: $\lim_{x\to 0}\frac{1}{x}\int_0^x e^{t^2}\,\dd t$
+A: $1$
+@ 16.17 | 2
+Q: $\lim_{x\to 0}\frac{1}{x^2}\int_0^x \ln(1+t)\,\dd t$
+A: $\dfrac{1}{2}$
+@ 16.18 | 3
+Q: $\lim_{x\to+\infty}\int_x^{2x} \frac{\dd t}{t+\sin t}$
+A: $\ln 2$

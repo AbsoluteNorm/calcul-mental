@@ -1,0 +1,148 @@
+# 6 | Dérivées | Calculer $f'(x)$ sur le domaine naturel de dérivabilité, sauf indication contraire.
+## Dérivées premières
+@ 6.1 | 1
+Q: $f(x)=x^x$
+A: $x^x(\ln x+1)$
+@ 6.2 | 2
+Q: $f(x)=x^{1/x}$
+A: $x^{1/x}\,\dfrac{1-\ln x}{x^2}$
+@ 6.3 | 2
+Q: $f(x)=(\ln x)^x$
+A: $(\ln x)^x\left(\ln(\ln x)+\dfrac{1}{\ln x}\right)$
+@ 6.4 | 2
+Q: $f(x)=\left(1+\dfrac{1}{x}\right)^x$
+A: $\left(1+\dfrac{1}{x}\right)^x\left(\ln\left(1+\dfrac{1}{x}\right)-\dfrac{1}{x+1}\right)$
+@ 6.5 | 3
+Q: $f(x)=(\sin x)^{\cos x}$, $x\in\,]0,\pi[$
+A: $(\sin x)^{\cos x}\left(\dfrac{\cos^2x}{\sin x}-\sin x\ln(\sin x)\right)$
+@ 6.6 | 3
+Q: $f(x)=x^{x^x}$
+A: $x^{x^x}\,x^x\left(\ln^2x+\ln x+\dfrac{1}{x}\right)$
+@ 6.7 | 1
+Q: $f(x)=e^{e^x}$
+A: $e^{x+e^x}$
+@ 6.8 | 1
+Q: $f(x)=\ln(\ln(\ln x))$
+A: $\dfrac{1}{x\ln x\,\ln(\ln x)}$
+@ 6.9 | 1
+Q: $f(x)=\ln\left(x+\sqrt{x^2+1}\right)$
+A: $\dfrac{1}{\sqrt{x^2+1}}$
+@ 6.10 | 1
+Q: $f(x)=\ln\left(x+\sqrt{x^2-1}\right)$, $x>1$
+A: $\dfrac{1}{\sqrt{x^2-1}}$
+@ 6.11 | 1
+Q: $f(x)=\dfrac{x}{\sqrt{1+x^2}}$
+A: $\dfrac{1}{(1+x^2)^{3/2}}$
+@ 6.12 | 1
+Q: $f(x)=\ln\dfrac{1+x}{1-x}$
+A: $\dfrac{2}{1-x^2}$
+@ 6.13 | 1
+Q: $f(x)=(x^2+1)e^{-x}$
+A: $-(x-1)^2e^{-x}$
+@ 6.14 | 1
+Q: $f(x)=\sqrt{1+\sqrt{x}}$
+A: $\dfrac{1}{4\sqrt{x}\sqrt{1+\sqrt{x}}}$
+@ 6.15 | 1
+Q: $f(x)=\dfrac{\ch x}{\sh x}$
+A: $-\dfrac{1}{\sh^2x}$
+@ 6.16 | 1
+Q: $f(x)=\sh(\ln x)$
+A: $\dfrac{\ch(\ln x)}{x}=\dfrac{x^2+1}{2x^2}$
+@ 6.17 | 1
+Q: $f(x)=x\arctan x-\ln\sqrt{1+x^2}$
+A: $\arctan x$
+@ 6.18 | 1
+Q: $f(x)=\arctan\dfrac{1}{x}$
+A: $-\dfrac{1}{1+x^2}$
+@ 6.19 | 1
+Q: $f(x)=\arctan x+\arctan\dfrac{1}{x}$ ; en déduire $f$
+A: $f'=0$ ; $f=\dfrac{\pi}{2}$ sur $\R_+^*$, $-\dfrac{\pi}{2}$ sur $\R_-^*$
+@ 6.20 | 1
+Q: $f(x)=\arctan\sqrt{x}$
+A: $\dfrac{1}{2\sqrt{x}\,(1+x)}$
+@ 6.21 | 1
+Q: $f(x)=\arcsin\sqrt{x}$
+A: $\dfrac{1}{2\sqrt{x(1-x)}}$
+@ 6.22 | 2
+Q: $f(x)=\arctan\dfrac{1+x}{1-x}$
+A: $\dfrac{1}{1+x^2}$
+@ 6.23 | 2
+Q: $f(x)=\arctan\dfrac{x}{\sqrt{1-x^2}}$
+A: $\dfrac{1}{\sqrt{1-x^2}}$
+@ 6.24 | 2
+Q: $f(x)=\ln\left|\tan\dfrac{x}{2}\right|$
+A: $\dfrac{1}{\sin x}$
+@ 6.25 | 2
+Q: $f(x)=\ln\sqrt{\dfrac{1+\sin x}{1-\sin x}}$
+A: $\dfrac{1}{\cos x}$
+@ 6.26 | 2
+Q: $f(x)=\arctan(\sh x)$
+A: $\dfrac{1}{\ch x}$
+@ 6.27 | 2
+Q: $f(x)=2\arctan(e^x)$
+A: $\dfrac{1}{\ch x}$
+@ 6.28 | 2
+Q: $f(x)=\tan x-x-\dfrac{\tan^3x}{3}$
+A: $-\tan^4x$
+@ 6.29 | 2
+Q: $f(x)=\dfrac{\arcsin x}{\sqrt{1-x^2}}$
+A: $\dfrac{1}{1-x^2}+\dfrac{x\arcsin x}{(1-x^2)^{3/2}}$
+@ 6.30 | 1
+Q: $f(x)=\arctan x$ : calculer $f''(x)$
+A: $-\dfrac{2x}{(1+x^2)^2}$
+@ 6.31 | 3
+Q: $f(x)=\begin{cases}x^2\sin\dfrac{1}{x} & x\neq0\\ 0 & x=0\end{cases}$ : $f'(0)$ ? $f'$ continue en $0$ ?
+A: $f'(0)=\lim_{h\to0}h\sin\tfrac{1}{h}=0$ ; $f'(x)=2x\sin\tfrac{1}{x}-\cos\tfrac{1}{x}$ n’a pas de limite en $0$ : non
+## Intégrales fonctions de leurs bornes, réciproques
+@ 6.32 | 2
+Q: $F(x)=\int_x^{x^2}e^{-t^2}\,\dd t$
+A: $2xe^{-x^4}-e^{-x^2}$
+@ 6.33 | 2
+Q: $F(x)=\int_x^{2x}\dfrac{\dd t}{\ln t}$, $x>1$
+A: $\dfrac{2}{\ln(2x)}-\dfrac{1}{\ln x}$
+@ 6.34 | 2
+Q: $F(x)=\int_0^{\sin x}\sqrt{1-t^2}\,\dd t$
+A: $\cos x\,|\cos x|$
+@ 6.35 | 2
+Q: $f(x)=x+e^x$ : $(f^{-1})'(1)$
+A: $\dfrac{1}{f'(0)}=\dfrac{1}{2}$
+@ 6.36 | 2
+Q: $f(x)=x^3+x+1$ : $(f^{-1})'(3)$
+A: $\dfrac{1}{f'(1)}=\dfrac{1}{4}$
+@ 6.37 | 2
+Q: $f(x)=xe^x$ sur $[-1,+\infty[$ : $(f^{-1})'(e)$
+A: $\dfrac{1}{f'(1)}=\dfrac{1}{2e}$
+## Dérivées $n$-ièmes ($n\in\N$)
+@ 6.38 | 1
+Q: $\dfrac{1}{1+x}$
+A: $\dfrac{(-1)^nn!}{(1+x)^{n+1}}$
+@ 6.39 | 1
+Q: $\ln(1+x)$, $n\geqslant 1$
+A: $\dfrac{(-1)^{n-1}(n-1)!}{(1+x)^n}$
+@ 6.40 | 1
+Q: $\sin x$
+A: $\sin\left(x+\dfrac{n\pi}{2}\right)$
+@ 6.41 | 1
+Q: $xe^x$
+A: $(x+n)e^x$
+@ 6.42 | 2
+Q: $x^3e^x$
+A: $\left(x^3+3nx^2+3n(n-1)x+n(n-1)(n-2)\right)e^x$
+@ 6.43 | 2
+Q: $x^2e^{2x}$
+A: $2^ne^{2x}\left(x^2+nx+\dfrac{n(n-1)}{4}\right)$
+@ 6.44 | 2
+Q: $\cos^2x$, $n\geqslant 1$
+A: $2^{n-1}\cos\left(2x+\dfrac{n\pi}{2}\right)$
+@ 6.45 | 2
+Q: $e^x\cos x$
+A: $2^{n/2}e^x\cos\left(x+\dfrac{n\pi}{4}\right)$
+@ 6.46 | 2
+Q: $\dfrac{1}{x^2-3x+2}$
+A: $(-1)^nn!\left(\dfrac{1}{(x-2)^{n+1}}-\dfrac{1}{(x-1)^{n+1}}\right)$
+@ 6.47 | 3
+Q: $\dfrac{1}{1-x^2}$
+A: $\dfrac{n!}{2}\left(\dfrac{1}{(1-x)^{n+1}}+\dfrac{(-1)^n}{(1+x)^{n+1}}\right)$
+@ 6.48 | 3
+Q: $x^{n-1}\ln x$ (dérivée $n$-ième), $n\geqslant 1$
+A: $\dfrac{(n-1)!}{x}$

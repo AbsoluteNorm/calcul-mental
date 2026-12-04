@@ -1,0 +1,106 @@
+# 1 | Produits de matrices | Calculer les produits suivants sans poser les calculs.
+
+@ 1.1 | 1
+Q: $\begin{pmatrix}2&-1\\3&4\end{pmatrix}\begin{pmatrix}5&2\\-1&3\end{pmatrix}$
+A: $\begin{pmatrix}11&1\\11&18\end{pmatrix}$
+
+@ 1.2 | 1
+Q: $\begin{pmatrix}1&2&3\\0&1&-1\\2&0&1\end{pmatrix}\begin{pmatrix}1&0&2\\-1&3&1\\0&2&-1\end{pmatrix}$
+A: $\begin{pmatrix}-1&12&1\\-1&1&2\\2&2&3\end{pmatrix}$
+
+@ 1.3 | 2
+Q: $\begin{pmatrix}3&-2&1\\1&4&-2\\-1&0&5\end{pmatrix}\begin{pmatrix}2&1&0\\-1&3&2\\4&-2&1\end{pmatrix}$
+A: $\begin{pmatrix}12&-5&-3\\-10&17&6\\18&-11&5\end{pmatrix}$
+
+@ 1.4 | 1
+Q: $\begin{pmatrix}1&2&3\end{pmatrix}\begin{pmatrix}4\\5\\6\end{pmatrix}$
+A: $\begin{pmatrix}32\end{pmatrix}$
+
+@ 1.5 | 1
+Q: $\begin{pmatrix}1\\2\\3\end{pmatrix}\begin{pmatrix}4&5&6\end{pmatrix}$
+A: $\begin{pmatrix}4&5&6\\8&10&12\\12&15&18\end{pmatrix}$
+
+@ 1.6 | 1
+Q: $\begin{pmatrix}1&2\\3&4\\5&6\end{pmatrix}\begin{pmatrix}1&0&-1\\2&1&0\end{pmatrix}$
+A: $\begin{pmatrix}5&2&-1\\11&4&-3\\17&6&-5\end{pmatrix}$
+
+@ 1.7 | 1
+Q: $\begin{pmatrix}1&0&-1\\2&1&0\end{pmatrix}\begin{pmatrix}1&2\\3&4\\5&6\end{pmatrix}$
+A: $\begin{pmatrix}-4&-4\\5&8\end{pmatrix}$
+
+@ 1.8 | 1
+Q: $\begin{pmatrix}a&b\\c&d\end{pmatrix}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$
+A: $(ad-bc)\,I_2$
+
+@ 1.9 | 1
+Q: $\begin{pmatrix}\cos\alpha&-\sin\alpha\\\sin\alpha&\cos\alpha\end{pmatrix}\begin{pmatrix}\cos\beta&-\sin\beta\\\sin\beta&\cos\beta\end{pmatrix}$
+A: $\begin{pmatrix}\cos(\alpha+\beta)&-\sin(\alpha+\beta)\\\sin(\alpha+\beta)&\cos(\alpha+\beta)\end{pmatrix}$
+
+@ 1.10 | 2
+Q: $\begin{pmatrix}1&a&b\\0&1&c\\0&0&1\end{pmatrix}\begin{pmatrix}1&x&y\\0&1&z\\0&0&1\end{pmatrix}$
+A: $\begin{pmatrix}1&a+x&b+az+y\\0&1&c+z\\0&0&1\end{pmatrix}$
+
+@ 1.11 | 1
+Q: $\begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix}\begin{pmatrix}a&b&c\\d&e&f\\g&h&k\end{pmatrix}$
+A: $\begin{pmatrix}d&e&f\\g&h&k\\a&b&c\end{pmatrix}$
+
+@ 1.12 | 2
+Q: $\begin{pmatrix}a&b&c\\d&e&f\\g&h&k\end{pmatrix}\begin{pmatrix}0&1&0\\0&0&1\\1&0&0\end{pmatrix}$
+A: $\begin{pmatrix}c&a&b\\f&d&e\\k&g&h\end{pmatrix}$
+
+@ 1.13 | 1
+Q: $\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$
+A: $\begin{pmatrix}12&15&18\\12&15&18\\12&15&18\end{pmatrix}$
+
+@ 1.14 | 1
+Q: $\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}$
+A: $\begin{pmatrix}6&6&6\\15&15&15\\24&24&24\end{pmatrix}$
+
+@ 1.15 | 2
+Q: $\begin{pmatrix}1&0&0\\0&2&0\\0&0&3\end{pmatrix}\begin{pmatrix}1&1&1\\1&1&1\\1&1&1\end{pmatrix}\begin{pmatrix}1&0&0\\0&2&0\\0&0&3\end{pmatrix}$
+A: $\begin{pmatrix}1&2&3\\2&4&6\\3&6&9\end{pmatrix}$
+
+@ 1.16 | 2
+Q: $\begin{pmatrix}1&i\\-i&2\end{pmatrix}\begin{pmatrix}i&1\\1&-i\end{pmatrix}$
+A: $\begin{pmatrix}2i&2\\3&-3i\end{pmatrix}$
+
+@ 1.17 | 2
+Q: $\begin{pmatrix}\ch a&\sh a\\\sh a&\ch a\end{pmatrix}\begin{pmatrix}\ch b&\sh b\\\sh b&\ch b\end{pmatrix}$
+A: $\begin{pmatrix}\ch(a+b)&\sh(a+b)\\\sh(a+b)&\ch(a+b)\end{pmatrix}$
+
+@ 1.18 | 2
+Q: $AB-BA$ avec $A=\begin{pmatrix}1&2\\0&1\end{pmatrix}$, $B=\begin{pmatrix}1&0\\3&1\end{pmatrix}$
+A: $\begin{pmatrix}6&0\\0&-6\end{pmatrix}$
+
+@ 1.19 | 2
+Q: $\tr(AB)$ (seulement) avec $A=\begin{pmatrix}1&2&3\\4&5&6\\7&8&9\end{pmatrix}$, $B=\begin{pmatrix}1&0&1\\0&1&0\\1&0&1\end{pmatrix}$
+A: $\tr(AB)=25$
+
+@ 1.20 | 1
+Q: $A^\top A$ avec $A=\begin{pmatrix}1&2\\2&-1\\0&3\end{pmatrix}$
+A: $\begin{pmatrix}5&0\\0&14\end{pmatrix}$
+
+@ 1.21 | 2
+Q: $\begin{pmatrix}1&0&0&1\\0&2&0&0\\0&0&3&0\\1&0&0&1\end{pmatrix}\begin{pmatrix}0&1&0&0\\1&0&0&0\\0&0&0&1\\0&0&1&0\end{pmatrix}$
+A: $\begin{pmatrix}0&1&1&0\\2&0&0&0\\0&0&0&3\\0&1&1&0\end{pmatrix}$
+
+@ 1.22 | 2
+Q: $(I_3+N)(I_3-N+N^2)$ avec $N=\begin{pmatrix}0&1&2\\0&0&3\\0&0&0\end{pmatrix}$
+A: $I_3+N^3=I_3$ car $N^3=0$
+
+@ 1.23 | 3
+Q: $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}\begin{pmatrix}\cos\theta&\sin\theta\\\sin\theta&-\cos\theta\end{pmatrix}$
+A: $\begin{pmatrix}\cos2\theta&\sin2\theta\\\sin2\theta&-\cos2\theta\end{pmatrix}$
+
+@ 1.24 | 2
+Q: $\begin{pmatrix}1\\1\\1\end{pmatrix}\begin{pmatrix}1&2&3\end{pmatrix}\begin{pmatrix}1\\1\\1\end{pmatrix}$
+A: $6\begin{pmatrix}1\\1\\1\end{pmatrix}$
+H: associativité
+
+@ 1.25 | 1
+Q: $\begin{pmatrix}2&1\\1&1\end{pmatrix}\begin{pmatrix}1&-1\\-1&2\end{pmatrix}$
+A: $\begin{pmatrix}1&0\\0&1\end{pmatrix}$
+
+@ 1.26 | 3
+Q: $\begin{pmatrix}1&1&1\\1&j&j^2\\1&j^2&j\end{pmatrix}\begin{pmatrix}1&1&1\\1&j^2&j\\1&j&j^2\end{pmatrix}$, $j=e^{2i\pi/3}$
+A: $3I_3$

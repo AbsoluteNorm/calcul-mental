@@ -1,0 +1,116 @@
+# 13 | Intégrales : calcul direct | Calculer (primitives usuelles, reconnaissance de formes $u'f(u)$, symétries).
+## Formes usuelles
+@ 13.1 | 1
+Q: $\int_0^1 xe^{x^2}\,\dd x$
+A: $\dfrac{e-1}{2}$
+@ 13.2 | 1
+Q: $\int_0^{\pi/2} \cos x\sin^2 x\,\dd x$
+A: $\dfrac{1}{3}$
+@ 13.3 | 1
+Q: $\int_0^1 \frac{x}{1+x^2}\,\dd x$
+A: $\dfrac{\ln 2}{2}$
+@ 13.4 | 1
+Q: $\int_0^1 \frac{x^3}{1+x^4}\,\dd x$
+A: $\dfrac{\ln 2}{4}$
+@ 13.5 | 1
+Q: $\int_1^e \frac{\ln x}{x}\,\dd x$
+A: $\dfrac{1}{2}$
+@ 13.6 | 1
+Q: $\int_e^{e^2} \frac{1}{x\ln x}\,\dd x$
+A: $\ln 2$
+@ 13.7 | 1
+Q: $\int_0^{\pi/4} \tan x\,\dd x$
+A: $\dfrac{\ln 2}{2}$
+@ 13.8 | 1
+Q: $\int_0^{\pi/4} \tan^2 x\,\dd x$
+A: $1-\dfrac{\pi}{4}$
+@ 13.9 | 1
+Q: $\int_0^{\pi/4} \frac{1}{\cos^2 x}\,\dd x$
+A: $1$
+@ 13.10 | 1
+Q: $\int_0^{\pi/3} \frac{\sin x}{\cos^3 x}\,\dd x$
+A: $\dfrac{3}{2}$
+@ 13.11 | 1
+Q: $\int_0^{1/2} \frac{1}{\sqrt{1-x^2}}\,\dd x$
+A: $\dfrac{\pi}{6}$
+@ 13.12 | 1
+Q: $\int_0^1 \frac{1}{\sqrt{4-x^2}}\,\dd x$
+A: $\dfrac{\pi}{6}$
+@ 13.13 | 1
+Q: $\int_0^{\sqrt{3}} \frac{1}{1+x^2}\,\dd x$
+A: $\dfrac{\pi}{3}$
+@ 13.14 | 1
+Q: $\int_0^{\ln 2} \ch x\,\dd x$
+A: $\dfrac{3}{4}$
+@ 13.15 | 1
+Q: $\int_0^1 \frac{2x+1}{x^2+x+1}\,\dd x$
+A: $\ln 3$
+@ 13.16 | 2
+Q: $\int_0^{\pi/2} \sin(2x)e^{\sin^2 x}\,\dd x$
+A: $e-1$
+@ 13.17 | 2
+Q: $\int_0^{\pi/2} \frac{\sin x\cos x}{1+\sin^2 x}\,\dd x$
+A: $\dfrac{\ln 2}{2}$
+@ 13.18 | 2
+Q: $\int_0^1 \frac{1}{x^2+x+1}\,\dd x$
+A: $\dfrac{\pi}{3\sqrt{3}}$
+@ 13.19 | 1
+Q: $\int_0^1 \frac{1}{x^2+3x+2}\,\dd x$
+A: $\ln\dfrac{4}{3}$
+@ 13.20 | 2
+Q: $\int_0^1 \frac{1}{1+e^x}\,\dd x$
+A: $1-\ln\dfrac{1+e}{2}$
+@ 13.21 | 1
+Q: $\int_0^{\pi} \sin^2 x\,\dd x$
+A: $\dfrac{\pi}{2}$
+@ 13.22 | 1
+Q: $\int_0^{\pi/2} \sin^3 x\,\dd x$
+A: $\dfrac{2}{3}$
+@ 13.23 | 1
+Q: $\int_0^{\pi} |\cos x|\,\dd x$
+A: $2$
+@ 13.24 | 1
+Q: $\int_{-2}^3 |x-1|\,\dd x$
+A: $\dfrac{13}{2}$
+@ 13.25 | 1
+Q: $\int_0^1 x^n(1-x)\,\dd x$, $n\in\N$
+A: $\dfrac{1}{(n+1)(n+2)}$
+@ 13.26 | 2
+Q: $\int_0^{2\pi} \cos(mx)\cos(nx)\,\dd x$, $m,n\in\N^*$
+A: $\pi$ si $m=n$, $0$ sinon
+## Symétries et astuces
+@ 13.27 | 1
+Q: $\int_{-1}^1 x^{2027}e^{x^2}\,\dd x$
+A: $0$
+H: impaire
+@ 13.28 | 1
+Q: $\int_{-\pi}^{\pi} \frac{x^3\cos x}{1+x^2}\,\dd x$
+A: $0$
+@ 13.29 | 1
+Q: $\int_{-1}^1 \sqrt{1-x^2}\,\dd x$
+A: $\dfrac{\pi}{2}$
+H: demi-disque
+@ 13.30 | 2
+Q: $\int_0^2 \sqrt{4x-x^2}\,\dd x$
+A: $\pi$
+H: quart de disque
+@ 13.31 | 2
+Q: $\int_0^{\pi/2} \frac{\sin x}{\sin x+\cos x}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $x\mapsto\frac{\pi}{2}-x$
+@ 13.32 | 3
+Q: $\int_0^{\pi/2} \frac{1}{1+\tan^{\sqrt{2}} x}\,\dd x$
+A: $\dfrac{\pi}{4}$
+@ 13.33 | 3
+Q: $\int_{-1}^1 \frac{1}{(1+e^x)(1+x^2)}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $f(x)+f(-x)=\frac{1}{1+x^2}$
+@ 13.34 | 3
+Q: $\int_{-1}^1 \frac{x^2}{1+e^x}\,\dd x$
+A: $\dfrac{1}{3}$
+@ 13.35 | 2
+Q: $\int_0^3 x\lfloor x\rfloor\,\dd x$
+A: $\dfrac{13}{2}$
+@ 13.36 | 1
+Q: $\int_0^n \lfloor x\rfloor\,\dd x$, $n\in\N$
+A: $\dfrac{n(n-1)}{2}$

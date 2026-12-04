@@ -1,0 +1,121 @@
+# 5 | Systèmes | Résoudre dans $\R$ (dans $\C$ si l'énoncé le précise), en discutant selon le paramètre éventuel.
+
+## Systèmes linéaires
+
+@ 5.1 | 1
+Q: $\begin{cases}2x+3y=7\\3x-2y=4\end{cases}$
+A: $(2,1)$
+
+@ 5.2 | 1
+Q: $\begin{cases}x+y+z=6\\x-y+z=2\\x+y-z=0\end{cases}$
+A: $(1,2,3)$
+
+@ 5.3 | 1
+Q: $\begin{cases}x+2y+3z=14\\2x+y+z=7\\3x+y+2z=11\end{cases}$
+A: $(1,2,3)$
+
+@ 5.4 | 1
+Q: $\begin{cases}x+y+z=1\\x+2y+3z=2\\x+4y+9z=4\end{cases}$
+A: $(0,1,0)$
+
+@ 5.5 | 1
+Q: $\begin{cases}2x-y=1\\-x+2y-z=0\\-y+2z=1\end{cases}$
+A: $(1,1,1)$
+
+@ 5.6 | 2
+Q: $\begin{cases}x+2y-z=-1\\2x+3y+z=2\\3x-y+2z=9\end{cases}$
+A: $(2,-1,1)$
+
+@ 5.7 | 1
+Q: $\begin{cases}\dfrac{x}{2}=\dfrac{y}{3}=\dfrac{z}{4}\\x+y+z=18\end{cases}$
+A: $(4,6,8)$
+
+@ 5.8 | 2
+Q: $\begin{cases}x+y+z=6\\y+z+t=9\\z+t+x=8\\t+x+y=7\end{cases}$
+A: $(x,y,z,t)=(1,2,3,4)$
+
+@ 5.9 | 2
+Q: $\begin{cases}x+y+z=3\\x-y+2z=2\end{cases}$
+A: $\left\{\left(\tfrac{5-3z}{2},\tfrac{1+z}{2},z\right),\ z\in\R\right\}$
+
+@ 5.10 | 3
+Q: $\begin{cases}x+y=3\\y+z=5\\z+t=7\\t+x=5\end{cases}$
+A: Rang $3$ : $\{(\lambda,3-\lambda,2+\lambda,5-\lambda),\ \lambda\in\R\}$
+
+@ 5.11 | 2
+Q: $\begin{cases}x+my=1\\mx+y=1\end{cases}$
+A: $m\neq\pm1$ : $x=y=\dfrac{1}{1+m}$ ; $m=1$ : droite $x+y=1$ ; $m=-1$ : $\emptyset$
+
+@ 5.12 | 2
+Q: $\begin{cases}(m+1)x+y=2\\x+(m+1)y=2\end{cases}$
+A: $m\notin\{0,-2\}$ : $x=y=\dfrac{2}{m+2}$ ; $m=0$ : $x+y=2$ ; $m=-2$ : $\emptyset$
+
+@ 5.13 | 3
+Q: $\begin{cases}x+y+mz=1\\x+my+z=1\\mx+y+z=1\end{cases}$
+A: $m\notin\{1,-2\}$ : $x=y=z=\dfrac{1}{m+2}$ ; $m=1$ : plan $x+y+z=1$ ; $m=-2$ : $\emptyset$
+
+@ 5.14 | 2
+Q: $\begin{cases}\lambda x+y+z=0\\x+\lambda y+z=0\\x+y+\lambda z=0\end{cases}$ : solutions non nulles ?
+A: $\lambda=1$ : plan $x+y+z=0$ ; $\lambda=-2$ : $\Vect(1,1,1)$ ; sinon $\{0\}$
+
+@ 5.15 | 3
+Q: $\begin{cases}x+y+z=a\\x+jy+j^2z=b\\x+j^2y+jz=c\end{cases}$, $j=e^{2i\pi/3}$
+A: $x=\dfrac{a+b+c}{3}$, $y=\dfrac{a+j^2b+jc}{3}$, $z=\dfrac{a+jb+j^2c}{3}$
+
+## Systèmes non linéaires
+
+@ 5.16 | 1
+Q: $\begin{cases}\dfrac{1}{x}+\dfrac{1}{y}=\dfrac{5}{6}\\\dfrac{1}{x}-\dfrac{1}{y}=\dfrac{1}{6}\end{cases}$
+A: $(2,3)$
+
+@ 5.17 | 1
+Q: $\begin{cases}x+y=5\\xy=6\end{cases}$
+A: $(2,3)$, $(3,2)$
+
+@ 5.18 | 1
+Q: $\begin{cases}x^2+y^2=25\\x+y=7\end{cases}$
+A: $(3,4)$, $(4,3)$
+
+@ 5.19 | 1
+Q: $\begin{cases}x^2-y^2=16\\x-y=2\end{cases}$
+A: $(5,3)$
+
+@ 5.20 | 2
+Q: $\begin{cases}x+y=2\\x^2+xy+y^2=3\end{cases}$
+A: $(1,1)$
+
+@ 5.21 | 2
+Q: $\begin{cases}x^3+y^3=9\\x+y=3\end{cases}$
+A: $(1,2)$, $(2,1)$
+
+@ 5.22 | 2
+Q: $\begin{cases}xy=6\\yz=12\\zx=8\end{cases}$
+A: $(2,3,4)$, $(-2,-3,-4)$
+
+@ 5.23 | 3
+Q: $\begin{cases}x+y+z=0\\xy+yz+zx=-7\\xyz=6\end{cases}$
+A: les 6 permutations de $(-1,-2,3)$
+
+@ 5.24 | 2
+Q: $\begin{cases}2^x+3^y=17\\2^{x+2}-3^{y+1}=5\end{cases}$
+A: $(3,2)$
+
+@ 5.25 | 2
+Q: $\begin{cases}x+y=10\\\ln x+\ln y=\ln 21\end{cases}$
+A: $(3,7)$, $(7,3)$
+
+@ 5.26 | 1
+Q: $\begin{cases}\ln(xy)=3\ln 2\\\ln\dfrac{x}{y}=\ln 2\end{cases}$
+A: $(4,2)$
+
+@ 5.27 | 2
+Q: $\begin{cases}\sin x+\sin y=1\\x+y=\pi\end{cases}$
+A: $x\in\left\{\tfrac{\pi}{6},\tfrac{5\pi}{6}\right\}+2\pi\Z$, $y=\pi-x$
+
+@ 5.28 | 1
+Q: $\begin{cases}z_1+z_2=2\\z_1z_2=2\end{cases}$ dans $\C$
+A: $\{z_1,z_2\}=\{1+i,1-i\}$
+
+@ 5.29 | 2
+Q: $\begin{cases}|z|=1\\|z-1|=1\end{cases}$ dans $\C$
+A: $z=e^{\pm i\pi/3}$
