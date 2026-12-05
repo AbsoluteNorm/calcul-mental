@@ -93,6 +93,23 @@ function fitMath(root = document) {
     if (k < 1) el.style.fontSize = Math.max(0.55, k * 0.98) * parseFloat(getComputedStyle(el).fontSize) + 'px';
   }
 }
+// Animations play when a page is entered, not when it is merely refreshed, and never if the
+// system asks for reduced motion.
+const motion = () => !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(root) {
+  if (!motion()) return;
+  for (const el of root.querySelectorAll('[data-n]')) {
+    const to = +el.dataset.n, node = el.firstChild;
+    if (!(to > 0) || node?.nodeType !== 3) continue;
+    const t0 = performance.now(), dur = 450 + Math.min(450, to * 10);
+    const step = t => {
+      const k = Math.min(1, Math.max(0, (t - t0) / dur));
+      node.nodeValue = Math.round(to * (1 - (1 - k) ** 3));
+      if (k < 1 && el.isConnected) requestAnimationFrame(step);
+    };
+    node.nodeValue = '0'; requestAnimationFrame(step);
+  }
+}
 let toastT;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
@@ -119,7 +136,7 @@ const srcTag = it => (it.g ? `<span class="tag">${ic('i-inf')}généré</span>` 
 // ---------- sheet / dialogs ----------
 function openSheet(html, cls = '') {
   const sh = $('#sheet');
-  sh.innerHTML = `<div class="panel ${cls}" role="dialog" aria-modal="true">${html}</div>`;
+  sh.innerHTML = `<div class="panel ${cls}${sh.hidden ? '' : ' still'}" role="dialog" aria-modal="true">${html}</div>`;
   sh.hidden = false;
   fitMath(sh);
   sh.querySelector('button, [href], input')?.focus({ preventScroll: true });
@@ -253,21 +270,23 @@ function nextQ() {
     else return finish();
   }
   const it = BYID.get(X.ids[X.i]);
-  X.q = { id: it.id, acc: 0, since: now(), revealed: false, d: 0, inst: it.g ? draw(it) : null };
+  X.q = { id: it.id, acc: 0, since: X.paused ? 0 : now(), revealed: false, d: 0, inst: it.g ? draw(it) : null };
   renderQ(true);
 }
 function reveal() {
   if (!X?.q || X.q.revealed || X.paused) return;
   X.q.acc = qElapsed(); X.q.since = 0; X.q.d = X.q.acc; X.q.revealed = true;
+  X.q.fx = true;
   renderQ(false);
+  X.q.fx = false;
 }
 function hint() {
-  if (!X?.q || X.q.revealed || X.q.hint || X.paused || !face(BYID.get(X.q.id), X.q.inst).h) return;
+  if (!X?.q || X.q.revealed || X.q.hint || X.paused || X.busy || !face(BYID.get(X.q.id), X.q.inst).h) return;
   X.q.hint = true;
   renderQ(false);
 }
 function grade(g) {
-  if (!X?.q?.revealed || X.done) return;
+  if (!X?.q?.revealed || X.done || X.busy) return;
   if (g === 2 && X.q.hint) return; // with the hint, « hésitant » at best
   const it = BYID.get(X.q.id), C = stats(), o = C.st.get(it.id);
   const a = { i: it.id, t: now(), d: Math.round(X.q.d / 100) * 100, g };
@@ -276,14 +295,24 @@ function grade(g) {
   X.results.push({ id: it.id, d: a.d, g, inst: X.q.inst });
   store.saveSession({ ...X.rec, a: X.rec.a.slice() });
   if (record) toast('Nouveau record sur ' + it.id + ' : ' + fmt(a.d));
+  X.combo = g === 2 ? (X.combo || 0) + 1 : 0;   // successes in a row
   X.i++;
-  if (X.timeUp) finish(); else nextQ();
+  advance(g);
 }
 function skip() {
-  if (!X?.q || X.done) return;
+  if (!X?.q || X.done || X.busy) return;
   X.results.push({ id: X.q.id, skip: true });
   X.i++;
-  if (X.timeUp) finish(); else nextQ();
+  advance();
+}
+// The card leaves before the next one enters; inputs are ignored meanwhile.
+function advance(g) {
+  const cur = X, card = $('#session .qcard');
+  const next = () => { if (X !== cur || X.done) return; X.busy = false; if (X.timeUp) finish(); else nextQ(); };
+  if (!motion() || !card) return next();
+  X.busy = true;
+  card.classList.add('leave', g == null ? 'sk' : 'g' + g);
+  setTimeout(next, 170);
 }
 function pause() {
   if (!X || X.done || X.paused) return;
@@ -331,19 +360,19 @@ function closeSession() {
   render();
 }
 
-function sessionTop() {
+function sessionTop(fresh) {
   let prog;
   if (X.sprint) prog = `<div class="s-prog sprint"><b id="sbar" style="width:${100 * Math.max(0, sprintLeft()) / X.sprint.total}%"></b></div>`;
   else if (X.ids.length <= 60) {
     prog = '<div class="s-prog">' + X.ids.map((id, k) => {
       const r = X.results[k];
-      return `<i class="${r ? (r.skip ? 'sk' : 'g' + r.g) : k === X.i ? 'cur' : ''}"></i>`;
+      return `<i class="${r ? (r.skip ? 'sk' : 'g' + r.g) : k === X.i ? 'cur' : ''}${fresh && k === X.i - 1 ? ' just' : ''}"></i>`;
     }).join('') + '</div>';
   } else prog = `<div class="s-prog sprint"><b style="width:${100 * X.i / X.ids.length}%;background:var(--accent)"></b></div>`;
   const cnt = X.sprint ? plural(X.results.filter(r => !r.skip).length, 'fait', 'faits') : `${Math.min(X.i + 1, X.ids.length)} / ${X.ids.length}`;
   return `<div class="s-top">
     <button class="btn icon ghost" data-act="s-quit" aria-label="Terminer la session">${ic('i-x')}</button>
-    ${prog}<span class="s-count">${cnt}</span>
+    ${prog}${X.combo >= 3 ? `<span class="combo${fresh ? ' pop' : ''}" title="${X.combo} réussis d’affilée">${ic('i-flame')}${X.combo}</span>` : ''}<span class="s-count">${cnt}</span>
     <span class="s-clock" id="clk" ${X.timeUp ? 'style="color:var(--ko)"' : ''}>${X.sprint ? clock(Math.max(0, sprintLeft())) : clock(qElapsed())}</span>
     <button class="btn icon ghost" data-act="s-pause" aria-label="Pause">${ic('i-pause')}</button></div>`;
 }
@@ -356,7 +385,7 @@ function renderQ(fresh) {
   const fav = isFav(it.id);
   const meta = o ? `${it.g ? 'Type de calcul déjà travaillé' : 'Déjà vu'} <b>${o.n}</b> fois · dernier essai : <b>${ST.GRADE[o.lastG].label.toLowerCase()}</b>${o.best ? ` · record <b>${fmt(o.best)}</b>` : ''}` : `<b>${it.g ? 'Nouveau type de calcul' : 'Nouveau calcul'}</b>`;
   const prevScratch = box.querySelector('canvas');
-  box.innerHTML = `${sessionTop()}
+  box.innerHTML = `${sessionTop(fresh)}
   <div class="s-main">
     <article class="qcard ch ${fresh ? 'enter' : ''}" ${hueStyle(it.c)}>
       <div class="qband"><div class="t"><i>${it.id}</i><span>${esc(ch.title)}${it.s ? ' · <span class="sub">' + rich(it.s) + '</span>' : ''}${srcTag(it)}</span></div>${stars(it.l)}</div>
@@ -373,7 +402,7 @@ function renderQ(fresh) {
   </div>
   <div class="s-actions">
     ${q.revealed
-      ? `<div class="grades">
+      ? `<div class="grades${q.fx ? ' in' : ''}">
           <button class="grade g0" data-act="grade" data-g="0">Raté<small>à revoir vite <span class="kbd">1</span></small></button>
           <button class="grade g1" data-act="grade" data-g="1">Hésitant<small>juste mais laborieux <span class="kbd">2</span></small></button>
           <button class="grade g2" data-act="grade" data-g="2" ${q.hint ? 'disabled' : ''}>Réussi<small>${q.hint ? 'coup de pouce utilisé' : 'net et rapide <span class="kbd">3</span>'}</small></button></div>`
@@ -428,16 +457,16 @@ function finish() {
   }).join('');
   const retry = res.filter(r => r.g < 2).map(r => r.id);
   const msg = score >= .9 ? 'Impressionnant !' : score >= .75 ? 'Très bonne session' : score >= .5 ? 'Bon travail, continue' : 'Les erreurs d’aujourd’hui sont les réflexes de demain';
-  $('#session').innerHTML = `<div class="s-main" style="align-content:start;max-width:860px">
+  $('#session').innerHTML = `<div class="s-main sum" style="align-content:start;max-width:860px">
     <div class="sum-hero">
       <div class="ring"><svg viewBox="0 0 128 128"><circle r="${R}" cx="64" cy="64" fill="none" stroke="var(--panel-2)" stroke-width="14"/>${arcs}</svg>
-        <div class="lab"><b>${pct(g[2] / n).replace(' %', '')}<small style="font-size:20px">%</small></b><span>réussis</span></div></div>
+        <div class="lab"><b data-n="${Math.round(100 * g[2] / n)}">${Math.round(100 * g[2] / n)}<small style="font-size:20px">%</small></b><span>réussis</span></div></div>
       <div class="stack" style="gap:12px"><h1>${msg}</h1><p class="muted">${esc(X.label)}</p>
         <div class="kpis">
-          <div class="kpi"><b style="color:var(--ok)">${g[2]}</b><span>réussis</span></div>
-          <div class="kpi"><b style="color:var(--mid)">${g[1]}</b><span>hésitants</span></div>
-          <div class="kpi"><b style="color:var(--ko)">${g[0]}</b><span>ratés</span></div>
-          <div class="kpi"><b>${n}</b><span>calculs</span></div>
+          <div class="kpi"><b style="color:var(--ok)" data-n="${g[2]}">${g[2]}</b><span>réussis</span></div>
+          <div class="kpi"><b style="color:var(--mid)" data-n="${g[1]}">${g[1]}</b><span>hésitants</span></div>
+          <div class="kpi"><b style="color:var(--ko)" data-n="${g[0]}">${g[0]}</b><span>ratés</span></div>
+          <div class="kpi"><b data-n="${n}">${n}</b><span>calculs</span></div>
           <div class="kpi"><b>${fmt(ms)}</b><span>de réflexion</span></div>
           <div class="kpi"><b>${fmt(ms / n)}</b><span>par calcul</span></div>
         </div></div>
@@ -456,6 +485,7 @@ function finish() {
     }).join('')}</div>
   </div>`;
   $('#session').scrollTop = 0;
+  countUp($('#session'));
   if (score >= .8 && n >= 5) confetti();
 }
 function confetti() {
@@ -511,7 +541,7 @@ function viewHome() {
   const strk = ST.streak(C, t);
   const week = ST.agg(C.att.filter(a => a.t > t - 7 * ST.DAY));
   const nMaster = ITEMS.filter(it => C.st.get(it.id)?.status === 'master').length;
-  const nSeen = C.st.size;
+  const nSeen = C.st.size, nDue = prog.filter(it => ST.isDue(C, it.id, t)).length;
   const N = 15;
   RECO = ST.recommend(C, prog.length ? prog : ITEMS, N);
   PROPS = proposals();
@@ -520,26 +550,26 @@ function viewHome() {
   const standaloneHint = store.canGist() && !matchMedia('(display-mode: standalone)').matches && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
   return `
   <header class="hello"><div><h1>${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'}</h1><p>${esc(dateFmt.format(t))} · ${first ? `${NEX} calculs et ${NFAM} familles générées à l’infini t’attendent` : `${nSeen} / ${ITEMS.length} déjà travaillés`}</p></div>
-    <div class="today"><span class="pill fire">${ic('i-flame')}${strk ? plural(strk, 'jour', 'jours') + ' de suite' : 'Lance ta série'}</span>
+    <div class="today"><span class="pill fire${strk ? ' on' : ''}">${ic('i-flame')}${strk ? plural(strk, 'jour', 'jours') + ' de suite' : 'Lance ta série'}</span>
     <span class="pill">${ic('i-clock')}${fmt(today.ms)} aujourd'hui</span></div></header>
   ${standaloneHint ? `<p class="note" style="margin-bottom:16px">Pour l'installer : bouton <b>Partager</b> de Safari, puis <b>Sur l'écran d'accueil</b>.</p>` : ''}
   <section class="hero">
     <div class="reco">
       <div class="stack" style="gap:8px"><h2>${first ? 'Première session' : 'Session recommandée'}</h2>
         <p>${first ? 'Quinze calculs pour faire connaissance, en commençant par les plus accessibles. Note-toi honnêtement : l’app s’adapte.' : 'Calculée d’après tes erreurs, tes temps et le calendrier de révision.'}</p></div>
-      <div class="deck" aria-hidden="true">${RECO.items.map(it => `<i class="ch" ${hueStyle(it.c)} title="${it.id}"></i>`).join('')}</div>
+      <div class="deck" aria-hidden="true">${RECO.items.map((it, k) => `<i class="ch" style="--h:${HUES[it.c]};--i:${k}" title="${it.id}"></i>`).join('')}</div>
       <div class="mix"><span><b>${RECO.nDue}</b>révisions</span><span><b>${RECO.nKo}</b>à retravailler</span><span><b>${RECO.nNew}</b>nouveaux</span><span><b>${RECO.items.length}</b>au total</span></div>
       ${backlogNote(RECO)}
       <div class="row"><button class="btn primary big" data-act="go-reco">${ic('i-play')}Commencer</button><a class="btn ghost" style="color:#dfe3ff" href="#entrainer">Personnaliser</a></div>
     </div>
     <div class="card ring-card">
-      <div class="ring-row"><div class="ring">${ringSVG(today.n, goal, today.n >= goal ? 'var(--ok)' : 'var(--accent)')}<div class="lab"><b class="num">${today.n}</b><span>sur ${goal}</span></div></div>
+      <div class="ring-row"><div class="ring">${ringSVG(today.n, goal, today.n >= goal ? 'var(--ok)' : 'var(--accent)')}<div class="lab"><b class="num" data-n="${today.n}">${today.n}</b><span>sur ${goal}</span></div></div>
         <div><h3>Objectif du jour</h3><p class="small muted">${today.n >= goal ? 'Atteint. Bravo !' : today.n ? `Encore ${plural(goal - today.n, 'calcul', 'calculs')} pour l’atteindre.` : `${goal} calculs, réglable dans Réglages.`}</p></div></div>
       <div class="kpis">
         <div class="kpi"><b>${week.n ? pct(week.rate) : '—'}</b><span>réussite (7 jours)</span></div>
         <div class="kpi"><b>${week.n ? fmt(week.avg) : '—'}</b><span>par calcul (7 jours)</span></div>
-        <div class="kpi"><b>${nMaster}</b><span>calculs maîtrisés</span></div>
-        <div class="kpi"><b>${prog.filter(it => ST.isDue(C, it.id, t)).length}</b><span>révisions dues</span></div>
+        <div class="kpi"><b data-n="${nMaster}">${nMaster}</b><span>calculs maîtrisés</span></div>
+        <div class="kpi"><b data-n="${nDue}">${nDue}</b><span>révisions dues</span></div>
       </div>
     </div>
   </section>
@@ -613,11 +643,18 @@ function updateCount() {
   if (B.mode === 'gen') {
     el.textContent = plural(n ? B.n || n : 0, 'tirage', 'tirages');
     $('#bLabel').textContent = n ? `parmi ${plural(n, 'famille', 'familles')} · ${cfgLabel(B)}` : 'Aucune famille ne correspond';
-    return;
+  } else {
+    el.textContent = B.mode === 'sprint' ? `${plural(n, 'calcul', 'calculs')} · ${B.dur} min` : `${plural(take, 'calcul', 'calculs')}`;
+    $('#bLabel').textContent = n ? `${n} correspondent · ${cfgLabel(B)}` : 'Aucun calcul ne correspond';
   }
-  el.textContent = B.mode === 'sprint' ? `${plural(n, 'calcul', 'calculs')} · ${B.dur} min` : `${plural(take, 'calcul', 'calculs')}`;
-  $('#bLabel').textContent = n ? `${n} correspondent · ${cfgLabel(B)}` : 'Aucun calcul ne correspond';
+  // the element is rebuilt at every change of the filters: compare with what it showed before
+  if (LASTCOUNT && !view.classList.contains('anim')) {
+    if (LASTCOUNT[0] !== el.textContent) el.classList.add('bump');
+    else if (LASTCOUNT[1] !== n) $('#bLabel').classList.add('bump');
+  }
+  LASTCOUNT = [el.textContent, n];
 }
+let LASTCOUNT = null;
 
 // progress
 function viewProgress() {
@@ -625,7 +662,7 @@ function viewProgress() {
   if (!C.att.length) return `<header class="hello"><div><h1>Progrès</h1></div></header>
     <div class="card empty">${ic('i-chart')}<h2>Pas encore de données</h2><p>Fais une première session : ton temps, tes réussites et tes points faibles apparaîtront ici.</p><button class="btn primary" data-act="go-reco">Commencer</button></div>`;
   const all = ST.agg(C.att);
-  const sessionsN = S.sessions.size;
+  const sessionsN = S.sessions.size, nMast = ITEMS.filter(it => C.st.get(it.id)?.status === 'master').length;
   const chRows = DATA.chapters.map(c => {
     const items = ITEMS.filter(it => it.c === c.n);
     const cnt = { master: 0, ok: 0, weak: 0, ko: 0, new: 0 };
@@ -645,11 +682,11 @@ function viewProgress() {
   return `
   <header class="hello"><div><h1>Progrès</h1><p>${plural(sessionsN, 'session', 'sessions')} · ${plural(all.n, 'calcul', 'calculs')} · série record : ${plural(ST.bestStreak(C), 'jour', 'jours')}</p></div></header>
   <div class="kpi-row">
-    <div class="card kpi"><b>${C.st.size}<small class="muted" style="font-size:16px"> / ${ITEMS.length}</small></b><span>calculs travaillés</span></div>
+    <div class="card kpi"><b data-n="${C.st.size}">${C.st.size}<small class="muted" style="font-size:16px"> / ${ITEMS.length}</small></b><span>calculs travaillés</span></div>
     <div class="card kpi"><b>${pct(all.rate)}</b><span>des calculs réussis</span></div>
     <div class="card kpi"><b>${fmt(all.avg)}</b><span>temps moyen par calcul</span></div>
     <div class="card kpi"><b>${fmt(all.ms)}</b><span>temps de réflexion total</span></div>
-    <div class="card kpi"><b>${ITEMS.filter(it => C.st.get(it.id)?.status === 'master').length}</b><span>maîtrisés</span></div>
+    <div class="card kpi"><b data-n="${nMast}">${nMast}</b><span>maîtrisés</span></div>
   </div>
   <div class="section-h"><h2>Activité</h2><p>18 dernières semaines</p></div>
   <div class="card">${heatmap(C, t)}</div>
@@ -681,9 +718,10 @@ function heatmap(C, t) {
   for (let k = 0; k < weeks * 7; k++) {
     const d = new Date(start); d.setDate(start.getDate() + k);
     if (d.getTime() > t) { cells.push('<i class="f"></i>'); continue; }
+    const wave = `style="--k:${Math.floor(k / 7) + (k % 7) * 0.5}"`;   // enters column after column
     const v = C.days.get(ST.dayKey(d.getTime()));
     const n = v?.n || 0, lev = n === 0 ? 0 : n < 5 ? 1 : n < 15 ? 2 : n < 30 ? 3 : 4;
-    cells.push(`<i data-v="${lev}" data-act="heat" data-tip="${esc(shortFmt.format(d))} : ${n ? plural(n, 'calcul', 'calculs') + ', ' + fmt(v.ms) : 'aucun calcul'}" title="${esc(shortFmt.format(d))} : ${n} calculs"></i>`);
+    cells.push(`<i ${wave} data-v="${lev}" data-act="heat" data-tip="${esc(shortFmt.format(d))} : ${n ? plural(n, 'calcul', 'calculs') + ', ' + fmt(v.ms) : 'aucun calcul'}" title="${esc(shortFmt.format(d))} : ${n} calculs"></i>`);
   }
   // a month's name above the first week that starts in it; none on the first column if a name follows within 2 weeks
   const monthFmt = new Intl.DateTimeFormat('fr-FR', { month: 'short' });
@@ -701,6 +739,7 @@ function heatmap(C, t) {
 }
 const charts = [];
 function lineChart(el, pts, { fmtY, yMax, ticks }) {
+  let first = view.classList.contains('anim');   // the line draws itself once, not at every resize
   const draw = () => {
     const W = el.clientWidth, H = el.clientHeight;
     if (!W) return;
@@ -714,8 +753,9 @@ function lineChart(el, pts, { fmtY, yMax, ticks }) {
     let path = '', seg = false;
     pts.forEach((p, i) => { if (p.v == null) { seg = false; return; } path += (seg ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(Math.min(p.v, yMax)).toFixed(1); seg = true; });
     const dots = pts.map((p, i) => p.v == null ? '' : `<circle cx="${x(i)}" cy="${y(Math.min(p.v, yMax))}" r="4.5" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`).join('');
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${grid}${xl}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="${first ? 'draw' : ''}">${grid}${xl}<path d="${path}" pathLength="1" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${dots}
       <line id="xh" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-3)" stroke-dasharray="3 3" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+    first = false;
     const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), xh = el.querySelector('#xh');
     svg.addEventListener('pointermove', e => {
       const r = svg.getBoundingClientRect(); const px = e.clientX - r.left;
@@ -751,7 +791,7 @@ function viewCatalogue() {
   const f = [['all', 'Tous'], ['ko', 'À revoir'], ['weak', 'Fragiles'], ['new', 'Nouveaux'], ['master', 'Maîtrisés'], ['fav', 'Favoris']];
   return `<header class="hello"><div><h1>Catalogue</h1><p>${NEX - NBON} calculs du livre, ${NBON} bonus dans le même style et ${NFAM} familles générées à l’infini, avec ton historique. Touche une ligne pour voir la réponse.</p></div></header>
   <div class="seg" role="group" aria-label="Filtrer" style="margin-bottom:16px">${f.map(([v, l]) => `<button data-act="cat-f" data-v="${v}" aria-pressed="${catFilter === v}">${l}</button>`).join('')}</div>
-  <div class="stack" style="gap:12px">${DATA.chapters.map(c => {
+  <div class="stack cat-list" style="gap:12px">${DATA.chapters.map(c => {
     const items = catItems(c.n, C);
     const acq = ITEMS.filter(it => it.c === c.n && ['ok', 'master'].includes(ST.statusOf(C, it.id))).length;
     return `<details class="cat-ch ch" ${hueStyle(c.n)} data-c="${c.n}" ${openCh.has(c.n) ? 'open' : ''}>
@@ -832,12 +872,13 @@ function render(keepScroll = false) {
   if (!DATA) return;
   const y = scrollY;
   charts.splice(0).forEach(ro => ro.disconnect());
+  view.classList.toggle('anim', !keepScroll && motion());
   view.innerHTML = VIEWS[route]();
   for (const a of document.querySelectorAll('#tabs a')) { if (a.dataset.tab === route) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
   if (route === 'entrainer') updateCount();
   if (route === 'progres') mountCharts();
   fitMath(view);
-  if (keepScroll) scrollTo(0, y);
+  if (keepScroll) scrollTo(0, y); else countUp(view);
 }
 function go() {
   const h = location.hash.replace('#', '');
@@ -861,7 +902,7 @@ const A = {
   'dlg-no': () => { const r = dlgResolve; dlgResolve = null; r?.(false); closeSheet(); },
   item: el => openItem(el.dataset.id, el.dataset.k && X ? X.results[+el.dataset.k]?.inst : null),
   'det-reveal': () => { const sh = $('#sheet'); const id = sh.querySelector('[data-act="practice"]').dataset.id; $('#detAns').innerHTML = answerHTML(face(BYID.get(id))); fitMath(sh); },
-  'det-again': el => { sample(BYID.get(el.dataset.id), true); openItem(el.dataset.id); },
+  'det-again': el => { sample(BYID.get(el.dataset.id), true); openItem(el.dataset.id); $('#sheet .math')?.classList.add('swap'); },
   practice: el => {
     const id = el.dataset.id;
     if (BYID.get(id).g) startSession({ ids: Array(5).fill(id), mode: 'gen', label: 'Famille ' + id });
@@ -872,6 +913,7 @@ const A = {
     setPref('f:' + id, v);
     toast(v ? `${id} ajouté aux favoris` : `${id} retiré des favoris`);
     if (X && !X.done) renderQ(false); else if (!$('#sheet').hidden) openItem(id);
+    if (v) document.querySelector(`${X && !X.done ? '#session' : '#sheet'} [data-act="fav"] svg`)?.classList.add('pop');
   },
   'go-reco': () => {
     const C = stats();
