@@ -706,3 +706,7 @@ export const GENERATORS = [
     return { q: `$\\int_0^{${piBound(B)}}\\${isSin ? 'sin' : 'cos'}^2 ${k === 1 ? '' : k}x\\,\\dd x$`, a: `$${v}$`, h: isSin ? '$\\sin^2 u=\\frac{1-\\cos 2u}{2}$' : '$\\cos^2 u=\\frac{1+\\cos 2u}{2}$', chk: zero(`integrate(${isSin ? 'sin' : 'cos'}(${k}*x)**2,(x,0,${fpy(B)}*pi))`) };
   } },
 ];
+
+// shared with js/gen-bases.js
+export { ri, pick, nz, gcd, until, rmat, shuffled, mat, fr, fl, fsum, sum, lead, psum, pfsum, pw, poly, pn, lnq, cplx, lin, factors,
+  radd, rmul, rdiv, fact, py, fpy, ppy, zero, S10 };

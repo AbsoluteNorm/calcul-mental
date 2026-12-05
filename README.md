@@ -2,7 +2,8 @@
 
 Application web pour s'entraîner sur les 557 calculs du PDF *Calcul mental — Entraînement intensif*, complétés par :
 - **318 calculs bonus** écrits dans le style du livre (dérivées, limites, équivalents, développements limités, intégrales) ;
-- **79 familles de calculs générés** : l'app tire des nombres au hasard et calcule la réponse, donc l'énoncé change à chaque tirage (mode « Infini »).
+- **180 familles de calculs générés** : l'app tire des nombres au hasard et calcule la réponse, donc l'énoncé change à chaque tirage (mode « Infini ») ;
+- **14 chapitres supplémentaires** (17 à 30), faits uniquement de familles générées, sur les thèmes d'un cahier de calcul de première année : fractions et puissances, calcul littéral, racines carrées, second degré, exponentielle et logarithme, trigonométrie, fonctions usuelles, nombres complexes, sommes et produits, arithmétique, séries numériques, permutations, produit scalaire, fonctions de deux variables.
 
 Elle propose :
 - révisions espacées, avec auto-évaluation après chaque réponse (raté / hésitant / réussi) ;
@@ -38,10 +39,10 @@ Ce dépôt est prêt à être servi par GitHub Pages :
 |---|---|
 | `index.html`, `style.css`, `js/` | l'app (aucune compilation nécessaire) |
 | `data.json` | les énoncés et réponses du livre et des bonus, en LaTeX |
-| `js/gen.js` | les familles de calculs générés (une fonction de tirage par famille) |
+| `js/gen.js`, `js/gen-bases.js` | les familles de calculs générés (une fonction de tirage par famille) : chapitres 1 à 16, puis 17 à 30 |
 | `vendor/katex/` | KaTeX, le moteur d'affichage des formules, inclus pour marcher hors ligne |
 | `sw.js`, `manifest.webmanifest`, `icons/` | ce qui rend l'app installable et utilisable hors ligne |
-| `src/chNN.txt` | source lisible des énoncés du livre, un fichier par chapitre |
+| `src/chNN.txt` | source lisible des énoncés du livre, un fichier par chapitre ; `src/ch17-30.txt` déclare les chapitres sans énoncé du livre |
 | `src/bonusNN.txt` | source des calculs bonus, même format, identifiants `6.B12` |
 | `tools/` | `build.mjs` reconstruit `data.json` depuis `src/` ; `check.mjs` produit une planche à relire contre le PDF ; les trois outils de vérification sont décrits ci-dessous |
 
@@ -53,7 +54,7 @@ Ce dépôt est prêt à être servi par GitHub Pages :
 - **Bonus** : `python3 tools/verify_bonus.py` relit l'énoncé et la réponse affichés, puis recalcule la réponse (dérivation formelle, limites, développements limités, intégration numérique).
 - **Familles générées** : `node tools/gen_samples.mjs 300 > samples.json && python3 tools/verify_gen.py samples.json` tire 300 énoncés par famille et recalcule chaque réponse.
 
-**Ajouter une famille générée** : ajoute une entrée à `GENERATORS` dans `js/gen.js`. Son identifiant (`6.G6`) ne doit plus changer ensuite, car les statistiques y sont rattachées.
+**Ajouter une famille générée** : ajoute une entrée à `GENERATORS` dans `js/gen.js` (chapitres 1 à 16) ou à `BASES` dans `js/gen-bases.js` (chapitres 17 à 30). Son identifiant (`6.G6`) ne doit plus changer ensuite, car les statistiques y sont rattachées.
 
 ## Données
 - **Stockage** : tout est gardé sur l'appareil (localStorage) et copié dans le cloud (compte Claude ou gist GitHub).

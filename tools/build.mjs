@@ -1,4 +1,5 @@
-// Builds data.json from src/ch*.txt (the book) and src/bonus*.txt (extra exercises, flagged b: 1),
+// Builds data.json from src/ch*.txt (the book; src/ch17-30.txt only declares the chapters made of generated
+// families) and src/bonus*.txt (extra exercises, flagged b: 1),
 // and validates every math span with KaTeX.
 // Usage: node tools/build.mjs
 import { createRequire } from 'node:module';
@@ -11,7 +12,7 @@ const require = createRequire(import.meta.url);
 const katex = require('katex');
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const all = fs.readdirSync(path.join(root, 'src'));
-const files = all.filter(f => /^ch\d+\.txt$/.test(f)).sort();
+const files = all.filter(f => /^ch\d+(-\d+)?\.txt$/.test(f)).sort();
 const bonusFiles = all.filter(f => /^bonus\d+\.txt$/.test(f)).sort();
 
 const chapters = [], items = [], errors = [];

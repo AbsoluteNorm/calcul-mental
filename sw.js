@@ -1,7 +1,7 @@
 // Offline support for the standalone PWA: app files are cached on install,
 // the web font is cached the first time they load.
-const VERSION = 'cm-v3';
-const CORE = ['./', 'index.html', 'style.css', 'js/app.js', 'js/store.js', 'js/stats.js', 'js/gen.js', 'data.json', 'manifest.webmanifest',
+const VERSION = 'cm-v4';
+const CORE = ['./', 'index.html', 'style.css', 'js/app.js', 'js/store.js', 'js/stats.js', 'js/gen.js', 'js/gen-bases.js', 'data.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
   'vendor/katex/katex.min.js', 'vendor/katex/katex.min.css',
   'vendor/katex/fonts/KaTeX_AMS-Regular.woff2',

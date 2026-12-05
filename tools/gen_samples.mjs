@@ -1,11 +1,15 @@
-// Draws N instances of every generated family (js/gen.js) as JSON for tools/verify_gen.py,
+// Draws N instances of every generated family (js/gen.js, js/gen-bases.js) as JSON for tools/verify_gen.py,
 // and renders each one with KaTeX to catch malformed LaTeX.
-// Usage: node tools/gen_samples.mjs [N=200] > samples.json
+// Usage: node tools/gen_samples.mjs [N=200] [id prefixes] > samples.json
 import { createRequire } from 'node:module';
-import { GENERATORS } from '../js/gen.js';
+import { GENERATORS as G16 } from '../js/gen.js';
+import { BASES } from '../js/gen-bases.js';
 import { renderRich } from './lib.mjs';
 const katex = createRequire(import.meta.url)('katex');
 const N = +process.argv[2] || 200;
+// optional third argument: only the families whose id starts with one of these prefixes, e.g. "17.,18."
+const only = (process.argv[3] || '').split(',').filter(Boolean);
+const GENERATORS = G16.concat(BASES).filter(g => !only.length || only.some(p => g.id.startsWith(p)));
 const out = [], errors = [];
 const ids = new Set();
 for (const g of GENERATORS) {

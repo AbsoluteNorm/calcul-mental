@@ -2,11 +2,13 @@ import * as store from './store.js';
 import { S, pref, setPref, sync } from './store.js';
 import * as ST from './stats.js';
 import { GENERATORS } from './gen.js';
+import { BASES } from './gen-bases.js';
 
 {
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view');
-const HUES = [0, 262, 285, 305, 328, 350, 18, 40, 62, 85, 135, 158, 178, 198, 218, 235, 248];
+const HUES = [0, 262, 285, 305, 328, 350, 18, 40, 62, 85, 135, 158, 178, 198, 218, 235, 248,
+  274, 295, 316, 339, 4, 29, 51, 73, 110, 146, 168, 188, 208, 226];   // one per chapter
 const MACROS = {
   '\\ch': '\\operatorname{ch}', '\\sh': '\\operatorname{sh}', '\\th': '\\operatorname{th}', '\\tr': '\\operatorname{tr}',
   '\\rg': '\\operatorname{rg}', '\\Vect': '\\operatorname{Vect}', '\\Sp': '\\operatorname{Sp}', '\\Re': '\\operatorname{Re}',
@@ -19,13 +21,17 @@ const GROUPS = [
   { name: 'Suites et équations', ch: [10, 11] },
   { name: 'Polynômes', ch: [12] },
   { name: 'Intégration', ch: [13, 14, 15, 16] },
+  { name: 'Bases du calcul', ch: [17, 18, 19, 20] },
+  { name: 'Fonctions usuelles', ch: [21, 22, 23] },
+  { name: 'Complexes, sommes, arithmétique', ch: [24, 25, 26] },
+  { name: 'Séries, permutations, géométrie', ch: [27, 28, 29, 30] },
 ];
 const MODES = {
   reco: { name: 'Recommandée', ico: 'i-wave', h: 262, text: 'Révisions dues, erreurs récentes et nouveaux calculs, dosés pour toi.' },
   random: { name: 'Aléatoire', ico: 'i-play', h: 40, text: 'Tirage au hasard dans les chapitres et niveaux choisis.' },
   gen: { name: 'Infini', ico: 'i-inf', h: 158, text: 'Des nombres nouveaux à chaque tirage. Les types de calcul que tu maîtrises le moins reviennent plus souvent.' },
   sprint: { name: 'Sprint chrono', ico: 'i-clock', h: 18, text: 'Le plus de calculs possible en un temps limité.' },
-  book: { name: 'Dans l’ordre', ico: 'i-book', h: 198, text: 'Parcours du livre, chapitre après chapitre.' },
+  book: { name: 'Dans l’ordre', ico: 'i-book', h: 198, text: 'Parcours du programme, chapitre après chapitre.' },
   review: { name: 'Révision des erreurs', ico: 'i-redo', h: 350, text: 'Seulement les calculs ratés ou fragiles, les plus urgents d’abord.' },
   fav: { name: 'Favoris', ico: 'i-heart', h: 328, text: 'Les calculs que tu as marqués d’un cœur.' },
 };
@@ -490,7 +496,7 @@ function finish() {
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
-  box.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:oklch(.7 .18 ${HUES[1 + Math.floor(Math.random() * 16)]});animation-delay:${Math.random() * .5}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join('');
+  box.innerHTML = Array.from({ length: 70 }, () => `<i style="left:${Math.random() * 100}%;background:oklch(.7 .18 ${HUES[1 + Math.floor(Math.random() * (HUES.length - 1))]});animation-delay:${Math.random() * .5}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join('');
   document.body.appendChild(box); setTimeout(() => box.remove(), 2600);
 }
 
@@ -514,24 +520,26 @@ function proposals() {
     const items = ITEMS.filter(it => it.c === c.n);
     const seen = items.filter(it => C.st.has(it.id)).length;
     const tg = list.length ? list.reduce((s, a) => s + a.d / targetMs(BYID.get(a.i)), 0) / list.length : 0;
-    return { c, A, seen, total: items.length, slow: tg };
+    return { c, A, seen, total: items.length, slow: tg, fam: items.every(it => it.g) };
   });
   const weak = chAgg.filter(x => x.A.n >= 6 && x.A.rate < .75).sort((a, b) => a.A.rate - b.A.rate)[0];
   if (weak) out.push({ ico: 'i-wave', h: HUES[weak.c.n], title: `Point faible : ${weak.c.title}`, text: `${pct(weak.A.rate)} de réussite sur tes ${weak.A.n} derniers essais. Une session ciblée ?`, prop: { ...defCfg(), mode: 'reco', inc: [weak.c.n], n: 12 } });
   const slow = chAgg.filter(x => x.A.n >= 6 && x.slow > 1.15 && x !== weak).sort((a, b) => b.slow - a.slow)[0];
   if (slow) out.push({ ico: 'i-clock', h: HUES[slow.c.n], title: `Gagner en vitesse : ${slow.c.title}`, text: `Tu mets en moyenne ${Math.round(slow.slow * 100)} % du temps cible. Sprint de 5 minutes sur ce chapitre.`, prop: { ...defCfg(), mode: 'sprint', inc: [slow.c.n], st: 'seen', dur: 5 } });
   const fresh = chAgg.filter(x => x.seen === 0).sort((a, b) => a.c.n - b.c.n)[0];
-  if (fresh) out.push({ ico: 'i-book', h: HUES[fresh.c.n], title: `À découvrir : ${fresh.c.title}`, text: `${fresh.total} calculs jamais travaillés. On commence par les ★.`, prop: { ...defCfg(), mode: 'book', inc: [fresh.c.n], st: 'new', lv: [1], n: 10 } });
+  if (fresh && fresh.fam) out.push({ ico: 'i-inf', h: HUES[fresh.c.n], title: `À découvrir : ${fresh.c.title}`, text: `${fresh.total} types de calcul aux nombres tirés au hasard, jamais travaillés. On commence par les ★.`, prop: { ...defCfg(), mode: 'gen', inc: [fresh.c.n], lv: [1], n: 10 } });
+  else if (fresh) out.push({ ico: 'i-book', h: HUES[fresh.c.n], title: `À découvrir : ${fresh.c.title}`, text: `${fresh.total} calculs jamais travaillés. On commence par les ★.`, prop: { ...defCfg(), mode: 'book', inc: [fresh.c.n], st: 'new', lv: [1], n: 10 } });
   if (chs.length) out.splice(Math.min(2, out.length), 0, { ico: 'i-inf', h: 158, title: 'Calculs à l’infini', text: `${NFAM} types de calcul aux nombres tirés au hasard : jamais deux fois le même énoncé.`, prop: { ...defCfg(), mode: 'gen', exc: off, n: 15 } });
   const l2 = ST.agg(C.att.filter(a => BYID.get(a.i)?.l === 2));
   if (l2.n >= 15 && l2.rate >= .7) out.push({ ico: 'i-star', h: 18, title: 'Défi ★★★', text: `${pct(l2.rate)} de réussite en ★★ : place aux calculs très difficiles.`, prop: { ...defCfg(), mode: 'random', lv: [3], exc: off, n: 8 } });
   const nFav = prog.filter(it => isFav(it.id)).length;
   if (nFav) out.push({ ico: 'i-heart', h: 328, title: `Tes favoris (${nFav})`, text: 'Les calculs que tu as mis de côté.', prop: { ...defCfg(), mode: 'fav', n: 0 } });
   if (out.length < 3) out.push({ ico: 'i-clock', h: 40, title: 'Sprint de 3 minutes', text: 'Tout le programme, au hasard. Combien en feras-tu ?', prop: { ...defCfg(), mode: 'sprint', exc: off, dur: 3 } });
-  if (out.length < 3) out.push({ ico: 'i-play', h: 198, title: 'Dans l’ordre du livre', text: 'Reprendre le parcours chapitre par chapitre.', prop: { ...defCfg(), mode: 'book', exc: off, st: 'new', n: 15 } });
+  if (out.length < 3) out.push({ ico: 'i-play', h: 198, title: 'Dans l’ordre du programme', text: 'Reprendre le parcours chapitre par chapitre.', prop: { ...defCfg(), mode: 'book', exc: off, st: 'new', n: 15 } });
   return out.slice(0, 4);
 }
 let PROPS = [], RECO = null;
+const FAMILIES = GENERATORS.concat(BASES);
 let NEX = 0, NBON = 0, NFAM = 0;   // fixed calculations (book and bonus), bonus ones among them, generated families
 
 function viewHome() {
@@ -619,7 +627,7 @@ function viewTrain() {
   <div class="card filters">
     <div><h3>Chapitres <small>1 toucher = seulement ceux-là · 2 = exclu · 3 = neutre</small></h3>
       <div class="chips" style="margin-bottom:12px">${GROUPS.map((g, k) => `<button class="chip" data-act="b-group" data-k="${k}" aria-pressed="${B.inc.length && g.ch.every(c => B.inc.includes(c)) && B.inc.length === g.ch.length}">${esc(g.name)}</button>`).join('')}
-        <button class="chip" data-act="b-all" aria-pressed="${!B.inc.length && !B.exc.length}">Tout le livre</button></div>
+        <button class="chip" data-act="b-all" aria-pressed="${!B.inc.length && !B.exc.length}">Tout le programme</button></div>
       <div class="chips">${DATA.chapters.map(chChip).join('')}</div></div>
     <div><h3>Types de calcul <small>sous-parties : n'en cocher aucune = tout le chapitre</small></h3>
       <div class="subs">${withSubs.map(c => `<details ${c.subs.some(s => B.subs.includes(c.n + '|' + s)) ? 'open' : ''}><summary class="ch" ${hueStyle(c.n)}><span class="chip ch" ${hueStyle(c.n)} style="min-height:28px;padding:2px 10px"><span class="sw"></span>${c.n}</span>${esc(c.title)}</summary>
@@ -862,7 +870,7 @@ function viewSettings() {
       <details><summary class="small" style="cursor:pointer;min-height:40px">Coller une sauvegarde</summary><textarea id="impTxt" placeholder='{"v":1,"sessions":…}'></textarea><button class="btn" style="margin-top:8px" data-act="import">Importer</button></details></section>
     <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">I</span> coup de pouce · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
     <section class="card stack" style="gap:10px"><h2>Tout effacer</h2><p class="muted">Supprime toutes les sessions et les réglages, sur tous tes appareils synchronisés.</p><div><button class="btn hot" data-act="reset">Réinitialiser ma progression</button></div></section>
-    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus et les ${NFAM} familles générées ont été écrits pour cette app ; leurs réponses sont recalculées par un logiciel de calcul formel. Rendu des formules : KaTeX.</p>
+    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus et les ${NFAM} familles générées ont été écrits pour cette app ; leurs réponses sont recalculées par un logiciel de calcul formel. Les chapitres 17 à 30 (bases du calcul, fonctions usuelles, complexes, sommes, arithmétique, séries, permutations, produit scalaire, deux variables) ne contiennent que des familles générées, sur les thèmes d’un cahier de calcul de première année. Rendu des formules : KaTeX.</p>
   </div>`;
 }
 
@@ -1054,9 +1062,9 @@ async function boot() {
   }
   // per chapter: the book's calculations, then the bonus ones, then the generated families
   const rank = it => (it.g ? 2 : it.b ? 1 : 0);
-  ITEMS = DATA.items.concat(GENERATORS.map(g => ({ id: g.id, c: g.c, l: g.l, s: g.s, t: g.t, k: g.k, g: 1, make: () => g.make() })))
+  ITEMS = DATA.items.concat(FAMILIES.map(g => ({ id: g.id, c: g.c, l: g.l, s: g.s, t: g.t, k: g.k, g: 1, make: () => g.make() })))
     .sort((a, b) => a.c - b.c || rank(a) - rank(b));
-  NFAM = GENERATORS.length; NEX = ITEMS.length - NFAM; NBON = ITEMS.filter(it => it.b).length;
+  NFAM = FAMILIES.length; NEX = ITEMS.length - NFAM; NBON = ITEMS.filter(it => it.b).length;
   for (const it of ITEMS) BYID.set(it.id, it);
   for (const c of DATA.chapters) CH[c.n] = c;
   go();

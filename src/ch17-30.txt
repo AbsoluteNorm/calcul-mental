@@ -1,0 +1,16 @@
+% Chapters without calculations from the book: they only hold generated families (js/gen-bases.js),
+% written for the app on the themes of a first-year calculation workbook.
+# 17 | Fractions et puissances | Calculer : fraction irréductible ou forme demandée.
+# 18 | Calcul littéral | Développer, réduire et ordonner, sauf consigne contraire.
+# 19 | Racines carrées | Simplifier : pas de carré sous la racine, pas de racine au dénominateur.
+# 20 | Second degré | Répondre de tête, sans calculer le discriminant quand c'est possible.
+# 21 | Exponentielle et logarithme | Simplifier.
+# 22 | Trigonométrie | Donner la valeur exacte.
+# 23 | Fonctions usuelles | Calculer ou simplifier.
+# 24 | Nombres complexes | Donner la forme algébrique, sauf consigne contraire.
+# 25 | Sommes et produits | Calculer.
+# 26 | Arithmétique | Répondre de tête.
+# 27 | Séries numériques | Calculer la somme (la convergence est admise).
+# 28 | Permutations | On note $\sigma\circ\tau$ la permutation $i\mapsto\sigma(\tau(i))$.
+# 29 | Produit scalaire | Calculer, dans $\R^n$ muni du produit scalaire usuel sauf mention contraire.
+# 30 | Fonctions de deux variables | Calculer.
