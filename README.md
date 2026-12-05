@@ -9,6 +9,8 @@ Elle propose :
 - révisions espacées, avec auto-évaluation après chaque réponse (raté / hésitant / réussi) ;
 - temps mesuré pour chaque calcul ;
 - statistiques de progression ;
+- un **calcul du jour** à faire directement sur l'accueil (le même sur tous les appareils), la semaine en cours jour par jour et une phrase d'accueil qui dépend de tes résultats ;
+- **175 conseils** : une méthode générale, puis les réflexes de chaque chapitre avec un exemple (onglet *Conseils*, et un conseil du jour sur l'accueil) ;
 - synchronisation entre appareils.
 
 **Adresse de l'app** (une fois GitHub Pages activé) : https://absolutenorm.github.io/calcul-mental/
@@ -40,11 +42,12 @@ Ce dépôt est prêt à être servi par GitHub Pages :
 | `index.html`, `style.css`, `js/` | l'app (aucune compilation nécessaire) |
 | `data.json` | les énoncés et réponses du livre et des bonus, en LaTeX |
 | `js/gen.js`, `js/gen-bases.js` | les familles de calculs générés (une fonction de tirage par famille) : chapitres 1 à 16, puis 17 à 30 |
+| `js/tips.js` | les conseils, chapitre par chapitre (la clé `0` est la méthode générale) |
 | `vendor/katex/` | KaTeX, le moteur d'affichage des formules, inclus pour marcher hors ligne |
 | `sw.js`, `manifest.webmanifest`, `icons/` | ce qui rend l'app installable et utilisable hors ligne |
 | `src/chNN.txt` | source lisible des énoncés du livre, un fichier par chapitre ; `src/ch17-30.txt` déclare les chapitres sans énoncé du livre |
 | `src/bonusNN.txt` | source des calculs bonus, même format, identifiants `6.B12` |
-| `tools/` | `build.mjs` reconstruit `data.json` depuis `src/` ; `check.mjs` produit une planche à relire contre le PDF ; les trois outils de vérification sont décrits ci-dessous |
+| `tools/` | `build.mjs` reconstruit `data.json` depuis `src/` ; `check.mjs` produit une planche à relire contre le PDF ; les outils de vérification sont décrits ci-dessous |
 
 **Corriger ou ajouter un calcul** :
 1. Modifie `src/chNN.txt` ou `src/bonusNN.txt` (le format est décrit en tête de `tools/lib.mjs`).
@@ -53,6 +56,8 @@ Ce dépôt est prêt à être servi par GitHub Pages :
 **Vérifier les réponses** (Python avec `pip install sympy mpmath antlr4-python3-runtime==4.11.1`) :
 - **Bonus** : `python3 tools/verify_bonus.py` relit l'énoncé et la réponse affichés, puis recalcule la réponse (dérivation formelle, limites, développements limités, intégration numérique).
 - **Familles générées** : `node tools/gen_samples.mjs 300 > samples.json && python3 tools/verify_gen.py samples.json` tire 300 énoncés par famille et recalcule chaque réponse.
+
+**Vérifier les conseils** : `node tools/check_tips.mjs` affiche chaque formule de `js/tips.js` avec KaTeX et signale celles qui ne passent pas, ainsi qu'un chapitre sans conseil.
 
 **Ajouter une famille générée** : ajoute une entrée à `GENERATORS` dans `js/gen.js` (chapitres 1 à 16) ou à `BASES` dans `js/gen-bases.js` (chapitres 17 à 30). Son identifiant (`6.G6`) ne doit plus changer ensuite, car les statistiques y sont rattachées.
 

@@ -3,6 +3,7 @@ import { S, pref, setPref, sync } from './store.js';
 import * as ST from './stats.js';
 import { GENERATORS } from './gen.js';
 import { BASES } from './gen-bases.js';
+import { TIPS, NTIPS } from './tips.js';
 
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -48,6 +49,9 @@ let X = null;               // live session
 let B = null;               // builder config
 let tick = 0;
 const openCh = new Set();    // open chapters in the catalogue
+const openTip = new Set();   // open chapters in the tips
+let DAILY = null;            // the day's calculation on the home screen
+let dayTick = 0;
 let catFilter = 'all';
 
 // ---------- helpers ----------
@@ -179,7 +183,8 @@ function openItem(id, inst) {
       ${hist ? `<div class="histline" aria-label="Derniers essais">${hist}</div>` : ''}
       <div class="row"><button class="btn primary" data-act="practice" data-id="${id}">${ic('i-play')}${it.g ? '5 tirages de cette famille' : 'S’entraîner sur ce calcul'}</button>
         ${it.g ? `<button class="btn" data-act="det-again" data-id="${id}">${ic('i-redo')}Autre exemple</button>` : ''}
-        <button class="btn" data-act="fav" data-id="${id}" aria-pressed="${fav}">${ic(fav ? 'i-heart-f' : 'i-heart', fav ? 'fav-on' : '')}${fav ? 'Favori' : 'Ajouter aux favoris'}</button></div>
+        <button class="btn" data-act="fav" data-id="${id}" aria-pressed="${fav}">${ic(fav ? 'i-heart-f' : 'i-heart', fav ? 'fav-on' : '')}${fav ? 'Favori' : 'Ajouter aux favoris'}</button>
+        ${X ? '' : `<a class="btn ghost" href="#conseils" data-act="tips-ch" data-c="${it.c}">${ic('i-bulb')}Conseils du chapitre</a>`}</div>
     </div></div>`, 'qcard');
 }
 const hintHTML = (it, lab = 'Idée') => `<div class="hint">${ic('i-bulb')}<div><b>${lab} :</b> ${rich(it.h)}</div></div>`;
@@ -257,6 +262,7 @@ function startFromCfg(cfg, label) {
 // ---------- session engine ----------
 function startSession({ ids, mode, label, sprintMin = 0, pool = null }) {
   closeSheet();
+  dayAbandon();
   X = {
     ids, mode, label, pool, i: 0, results: [], paused: false, done: false, timeUp: false,
     rec: { id: store.rid(), m: mode, lb: label, t0: now(), t1: now(), dev: S.dev, a: [] },
@@ -542,6 +548,163 @@ let PROPS = [], RECO = null;
 const FAMILIES = GENERATORS.concat(BASES);
 let NEX = 0, NBON = 0, NFAM = 0;   // fixed calculations (book and bonus), bonus ones among them, generated families
 
+// ---------- home: the day's calculation, the week, the opening line ----------
+// One generated family a day, the same on every device: the date picks it among the easier
+// families of the program. Its state lives here because the home screen is rebuilt after each save.
+const DAY_LABEL = 'Calcul du jour';
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+function dayPool() {
+  const fam = ITEMS.filter(it => it.g && it.l <= 2), off = progOff();
+  const mine = fam.filter(it => !off.includes(it.c));
+  return mine.length ? mine : fam;
+}
+function daily(t = now()) {
+  const day = ST.dayKey(t), busy = DAILY && (DAILY.phase === 'run' || DAILY.phase === 'shown');
+  if (!busy && DAILY?.day !== day) {
+    const pool = dayPool(), it = pool[hash(day) % pool.length];
+    DAILY = { day, id: it.id, main: it.id, inst: null, phase: 'idle', acc: 0, since: 0, d: 0, g: -1 };
+  }
+  if (DAILY.phase === 'idle') {   // already done today, here or on another device?
+    for (const s of S.sessions.values()) {
+      if (s.lb !== DAY_LABEL || ST.dayKey(s.t0) !== DAILY.day) continue;
+      const a = s.a.find(x => x.i === DAILY.main);
+      if (a) { Object.assign(DAILY, { id: DAILY.main, phase: 'done', d: a.d, g: a.g }); break; }
+    }
+  }
+  return DAILY;
+}
+const dayElapsed = () => DAILY.acc + (DAILY.since ? now() - DAILY.since : 0);
+function dayTicker() {
+  clearInterval(dayTick);
+  dayTick = setInterval(() => {
+    if (DAILY?.phase !== 'run') return clearInterval(dayTick);
+    const el = $('#dayClk'); if (el) el.textContent = clock(dayElapsed());
+  }, 250);
+}
+// A statement seen and left unanswered is dropped: the next draw has new numbers.
+function dayAbandon() {
+  if (DAILY?.phase !== 'run' && DAILY?.phase !== 'shown') return;
+  clearInterval(dayTick);
+  DAILY = null;
+}
+function dayRun(id) {
+  const D = daily();
+  DAILY = { ...D, id, inst: draw(BYID.get(id)), phase: 'run', acc: 0, since: now(), d: 0, g: -1 };
+  dayPaint(); dayTicker();
+}
+function dayReveal() {
+  const D = DAILY; if (D?.phase !== 'run') return;
+  D.acc = dayElapsed(); D.since = 0; D.d = Math.round(D.acc / 100) * 100; D.phase = 'shown';
+  clearInterval(dayTick);
+  dayPaint(true);
+}
+function dayGrade(g) {
+  const D = DAILY; if (D?.phase !== 'shown') return;
+  const it = BYID.get(D.id), o = stats().st.get(it.id), t = now();
+  const record = g === 2 && o?.best && D.d < o.best;
+  D.g = g; D.phase = 'done';
+  store.saveSession({ id: store.rid(), m: 'single', lb: DAY_LABEL, t0: t - D.d, t1: t, dev: S.dev, a: [{ i: it.id, t, d: D.d, g }] });
+  if (record) toast('Nouveau record sur ' + it.id + ' : ' + fmt(D.d));
+  dayPaint(true);
+}
+function dayPaint(fx = false) {
+  const el = $('#daily'); if (!el) return;
+  view.classList.remove('anim');   // the new card must not replay the page's entrance
+  el.outerHTML = dailyHTML(fx);
+  fitMath($('#daily'));
+}
+function dailyHTML(fx = false) {
+  const D = daily(), it = BYID.get(D.id), tgt = targetMs(it);
+  let body;
+  if (D.phase === 'idle') {
+    body = `<h3 class="fam">${rich(it.t)}</h3>
+      <p class="small muted">Un seul calcul, aux nombres tirés à l’instant. Le chrono part quand tu affiches l’énoncé ; le résultat compte dans ton objectif et ta série.</p>
+      <div class="row"><button class="btn primary big" data-act="day-start">${ic('i-play')}Voir l’énoncé</button><span class="small muted">objectif ${fmt(tgt)}</span></div>`;
+  } else if (D.phase === 'done') {
+    const R = [['i-x', 'Raté', 'Il reviendra vite dans tes révisions.'], ['i-wave', 'Hésitant', 'Juste mais laborieux : il reviendra bientôt.'],
+      ['i-check', 'Réussi', D.d <= tgt ? `Dans l’objectif de ${fmt(tgt)}.` : `Au-delà de l’objectif de ${fmt(tgt)} : la vitesse viendra.`]][D.g];
+    body = `<h3 class="fam">${rich(it.t)}</h3>
+      <div class="day-done g${D.g}${fx ? ' fx' : ''}"><span class="badge">${ic(R[0])}</span><div><b>${R[1]} · ${fmt(D.d)}</b><span>${R[2]}</span></div></div>
+      <div class="row"><button class="btn primary" data-act="day-next">${ic('i-redo')}Un autre calcul</button>
+        <button class="btn" data-act="practice" data-id="${it.id}">5 tirages de cette famille</button></div>`;
+  } else {
+    const v = D.inst, k = consigneOf(it), shown = D.phase === 'shown';
+    const speed = shown ? (D.d <= tgt ? ` · ${fmt(D.d)}, dans l'objectif` : ` · ${fmt(D.d)} (objectif ${fmt(tgt)})`) : '';
+    body = `${k ? `<p class="consigne">${rich(k)}</p>` : ''}<div class="math">${rich(v.q)}</div>
+      ${shown ? `${answerHTML(v, speed)}
+        <div class="grades${fx ? ' in' : ''}">
+          <button class="grade g0" data-act="day-grade" data-g="0">Raté<small>à revoir vite <span class="kbd">1</span></small></button>
+          <button class="grade g1" data-act="day-grade" data-g="1">Hésitant<small>juste mais laborieux <span class="kbd">2</span></small></button>
+          <button class="grade g2" data-act="day-grade" data-g="2">Réussi<small>net et rapide <span class="kbd">3</span></small></button></div>`
+    : `<div class="day-run"><button class="btn primary big" data-act="day-reveal">Afficher la réponse <span class="kbd">Espace</span></button><span class="s-clock" id="dayClk">${clock(dayElapsed())}</span></div>`}`;
+  }
+  return `<article class="qcard daily ch" id="daily" ${hueStyle(it.c)} aria-label="${DAY_LABEL}">
+    <div class="qband"><div class="t"><i>${it.id}</i><span>${D.id === D.main ? DAY_LABEL : 'Calcul en plus'} · ${esc(CH[it.c].title)}</span></div>${stars(it.l)}</div>
+    <div class="qbody">${body}</div></article>`;
+}
+const tipHTML = (tip, tag = 'h4') => `<div class="tip"><${tag}>${rich(tip.t)}</${tag}><p>${rich(tip.x)}</p>${tip.e ? `<div class="tip-ex"><span>Exemple</span><div>${rich(tip.e)}</div></div>` : ''}</div>`;
+// The day's tip comes from the chapter of the day's calculation.
+function tipOfDay() {
+  const D = daily(), c = BYID.get(D.main).c, list = TIPS[c] || TIPS[0];
+  return `<article class="card tipday ch" ${hueStyle(c)}>
+    <p class="eyebrow">${ic('i-bulb')}Conseil du jour<span>${esc(CH[c].title)}</span></p>
+    ${tipHTML(list[hash(D.day + '#') % list.length], 'h3')}
+    <a class="btn" href="#conseils" data-act="tips-ch" data-c="${c}">Les ${list.length} conseils du chapitre${ic('i-chev')}</a></article>`;
+}
+// Monday to Sunday of the current week: one bar a day, against the daily goal.
+function weekStrip(C, t, goal) {
+  const d0 = new Date(ST.startOfWeek(t)), todayK = ST.dayKey(t);
+  const days = Array.from({ length: 7 }, (_, k) => {
+    const d = new Date(d0); d.setDate(d0.getDate() + k);
+    const key = ST.dayKey(d.getTime()), v = C.days.get(key);
+    return { d, key, n: v?.n || 0, ms: v?.ms || 0, future: d.getTime() > t };
+  });
+  const max = Math.max(goal, ...days.map(x => x.n));
+  const total = days.reduce((s, x) => s + x.n, 0), ms = days.reduce((s, x) => s + x.ms, 0), active = days.filter(x => x.n).length;
+  return `<div class="week">
+    <div class="week-h"><h3>Cette semaine</h3><span>${total ? `${plural(total, 'calcul', 'calculs')} · ${fmt(ms)} · ${active} jour${active > 1 ? 's' : ''} sur 7` : 'Pas encore de calcul'}</span></div>
+    <div class="week-bars" style="--g:${(goal / max).toFixed(3)}"><i class="goal" data-l="${goal}" title="Objectif : ${goal} calculs par jour"></i>${days.map((x, k) => {
+      const tip = `${shortFmt.format(x.d)} : ${x.n ? plural(x.n, 'calcul', 'calculs') + ', ' + fmt(x.ms) + (x.n >= goal ? ', objectif atteint' : '') : x.future ? 'à venir' : 'aucun calcul'}`;
+      return `<button class="wd${x.n ? '' : ' zero'}${x.n >= goal ? ' hit' : ''}${x.future ? ' future' : ''}${x.key === todayK ? ' now' : ''}" style="--k:${(x.n / max).toFixed(3)};--i:${k}" data-act="heat" data-tip="${esc(tip)}" aria-label="${esc(tip)}"><span class="n">${x.n || ''}</span><b></b><span class="d">${'LMMJVSD'[k]}</span></button>`;
+    }).join('')}</div></div>`;
+}
+// One sentence about what is going on right now, the most useful first; nothing on a first visit.
+function homeLine(C, t, today, goal, strk, nDue) {
+  if (!C.att.length) return null;
+  const gap = Math.round((ST.startOfDay(t) - ST.startOfDay(C.att[C.att.length - 1].t)) / ST.DAY);
+  if (gap >= 3) return ['i-wave', `De retour après ${gap} jours. ${nDue ? plural(nDue, 'révision t’attend', 'révisions t’attendent') + ' : la session recommandée les reprend en douceur.' : 'Le calcul du jour suffit pour relancer la machine.'}`];
+  if (!today.n && strk >= 2) return ['i-flame', `${strk} jours de suite. Un calcul aujourd’hui, même celui du jour, et la série continue.`];
+  for (let k = C.att.length - 1; k >= 0 && C.att[k].t > t - 2 * ST.DAY; k--) {   // a record beaten in the last two days
+    const a = C.att[k], it = BYID.get(a.i);
+    if (!it || a.g !== 2) continue;
+    const before = C.st.get(a.i).h.filter(b => b.t < a.t && b.g === 2);
+    if (!before.length || before.some(b => b.d <= a.d)) continue;
+    const ago = Math.round((ST.startOfDay(t) - ST.startOfDay(a.t)) / ST.DAY);
+    return ['i-star', `Record battu ${['aujourd’hui', 'hier', 'avant-hier'][ago] || 'récemment'} sur ${a.i} (${CH[it.c].title}) : ${fmt(a.d)}.`];
+  }
+  if (today.n >= goal) return ['i-check', `Objectif du jour atteint : ${today.n} calculs, ${pct(today.g[2] / today.n)} réussis${strk >= 2 ? `, ${strk}ᵉ jour de suite` : ''}.`];
+  if (!today.n && nDue) return ['i-redo', `${plural(nDue, 'révision est arrivée', 'révisions sont arrivées')} à échéance : la session recommandée commence par ${nDue > 1 ? 'elles' : 'elle'}.`];
+  const w0 = ST.startOfWeek(t), p0 = ST.startOfWeek(w0 - 3 * ST.DAY);   // this week against the last one, at the same point
+  let nW = 0, nP = 0;
+  for (let k = C.att.length - 1; k >= 0 && C.att[k].t >= p0; k--) { const at = C.att[k].t; if (at >= w0) nW++; else if (at - p0 <= t - w0) nP++; }
+  if (nP > 0 && nW > nP) return ['i-chart', `Déjà ${nW} calculs cette semaine, contre ${nP} à ce stade la semaine dernière.`];
+  const best = [...chRates(C, t, 30)].filter(([, r]) => r.n >= 8 && r.ok / r.n >= .8).sort((a, b) => b[1].ok / b[1].n - a[1].ok / a[1].n || b[1].n - a[1].n)[0];
+  if (best) return ['i-star', `Ton chapitre le plus solide en ce moment : ${CH[best[0]].title}, ${pct(best[1].ok / best[1].n)} de réussite sur 30 jours.`];
+  return null;
+}
+// attempts and successes per chapter over the last days
+function chRates(C, t, days) {
+  const m = new Map();
+  for (let k = C.att.length - 1; k >= 0 && C.att[k].t > t - days * ST.DAY; k--) {
+    const a = C.att[k], c = BYID.get(a.i)?.c;
+    if (!c) continue;
+    let r = m.get(c);
+    if (!r) m.set(c, r = { n: 0, ok: 0 });
+    r.n++; if (a.g === 2) r.ok++;
+  }
+  return m;
+}
+
 function viewHome() {
   const C = stats(), t = now(), prog = progItems();
   const today = C.days.get(ST.dayKey(t)) || { n: 0, g: [0, 0, 0], ms: 0 };
@@ -555,9 +718,11 @@ function viewHome() {
   PROPS = proposals();
   const h = new Date().getHours();
   const first = !C.att.length;
+  const line = homeLine(C, t, today, goal, strk, nDue);
   const standaloneHint = store.canGist() && !matchMedia('(display-mode: standalone)').matches && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
   return `
-  <header class="hello"><div><h1>${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'}</h1><p>${esc(dateFmt.format(t))} · ${first ? `${NEX} calculs et ${NFAM} familles générées à l’infini t’attendent` : `${nSeen} / ${ITEMS.length} déjà travaillés`}</p></div>
+  <header class="hello"><div><h1>${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'}</h1><p>${esc(dateFmt.format(t))} · ${first ? `${NEX} calculs et ${NFAM} familles générées à l’infini t’attendent` : `${nSeen} / ${ITEMS.length} déjà travaillés`}</p>
+      ${line ? `<p class="hello-msg ${line[0]}">${ic(line[0])}<span>${esc(line[1])}</span></p>` : ''}</div>
     <div class="today"><span class="pill fire${strk ? ' on' : ''}">${ic('i-flame')}${strk ? plural(strk, 'jour', 'jours') + ' de suite' : 'Lance ta série'}</span>
     <span class="pill">${ic('i-clock')}${fmt(today.ms)} aujourd'hui</span></div></header>
   ${standaloneHint ? `<p class="note" style="margin-bottom:16px">Pour l'installer : bouton <b>Partager</b> de Safari, puis <b>Sur l'écran d'accueil</b>.</p>` : ''}
@@ -570,9 +735,11 @@ function viewHome() {
       ${backlogNote(RECO)}
       <div class="row"><button class="btn primary big" data-act="go-reco">${ic('i-play')}Commencer</button><a class="btn ghost" style="color:#dfe3ff" href="#entrainer">Personnaliser</a></div>
     </div>
+    ${dailyHTML()}
     <div class="card ring-card">
       <div class="ring-row"><div class="ring">${ringSVG(today.n, goal, today.n >= goal ? 'var(--ok)' : 'var(--accent)')}<div class="lab"><b class="num" data-n="${today.n}">${today.n}</b><span>sur ${goal}</span></div></div>
         <div><h3>Objectif du jour</h3><p class="small muted">${today.n >= goal ? 'Atteint. Bravo !' : today.n ? `Encore ${plural(goal - today.n, 'calcul', 'calculs')} pour l’atteindre.` : `${goal} calculs, réglable dans Réglages.`}</p></div></div>
+      ${weekStrip(C, t, goal)}
       <div class="kpis">
         <div class="kpi"><b>${week.n ? pct(week.rate) : '—'}</b><span>réussite (7 jours)</span></div>
         <div class="kpi"><b>${week.n ? fmt(week.avg) : '—'}</b><span>par calcul (7 jours)</span></div>
@@ -580,6 +747,7 @@ function viewHome() {
         <div class="kpi"><b data-n="${nDue}">${nDue}</b><span>révisions dues</span></div>
       </div>
     </div>
+    ${tipOfDay()}
   </section>
   <div class="section-h"><h2>Propositions</h2><p>D'après tes résultats et ton programme</p></div>
   <div class="props">${PROPS.map((p, k) => `<button class="prop ch" ${`style="--h:${p.h}"`} data-act="prop" data-k="${k}"><span class="ico">${ic(p.ico)}</span><b>${esc(p.title)}</b><span>${esc(p.text)}</span></button>`).join('')}</div>
@@ -815,7 +983,8 @@ function catList(c, C) {
   const items = catItems(c, C);
   if (!items.length) return '<p class="muted small" style="padding:8px">Aucun calcul dans ce filtre.</p>';
   let sub = null, grp = null;
-  return items.map(it => {
+  const tips = TIPS[c] ? `<a class="tips-link" href="#conseils" data-act="tips-ch" data-c="${c}">${ic('i-bulb')}<span>${TIPS[c].length} conseils pour aller plus vite sur ce chapitre</span>${ic('i-chev')}</a>` : '';
+  return tips + items.map(it => {
     const o = C.st.get(it.id), s = o?.status || 'new', g = srcOf(it);
     let head = '';
     if (g !== grp) { head = `<div class="cat-grp">${g === 'gen' ? ic('i-inf') : ''}${GRP[g]}</div>`; grp = g; sub = null; }
@@ -825,6 +994,32 @@ function catList(c, C) {
       <span class="q">${rich(lineOf(it))}</span>
       <span class="st">${isFav(it.id) ? ic('i-heart-f', 'fav-on') : ''}${o ? `${o.g[2]}/${o.n} · ${fmt(o.avg)}` : ''}<i class="${s}" title="${ST.STATUS[s].label}"></i></span></button>`;
   }).join('');
+}
+
+// tips
+function viewTips() {
+  const R = chRates(stats(), now(), 60);
+  const weak = [...R].filter(([c, r]) => TIPS[c] && r.n >= 6 && r.ok / r.n < .75).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 4);
+  return `<header class="hello"><div><h1>Conseils</h1><p>${NTIPS} réflexes pour calculer plus vite et plus sûrement : une méthode générale, puis les techniques de chaque chapitre, avec des exemples vérifiés.</p></div></header>
+  <div class="section-h"><h2>Méthode générale</h2><p>Valable pour tous les chapitres</p></div>
+  <div class="tipgrid">${TIPS[0].map(tp => tipHTML(tp, 'h3')).join('')}</div>
+  ${weak.length ? `<div class="section-h"><h2>Pour toi en ce moment</h2><p>Les chapitres où ta réussite est sous 75 % depuis deux mois</p></div>
+    <div class="chips">${weak.map(([c, r]) => `<button class="chip ch inc" ${hueStyle(c)} data-act="tips-ch" data-c="${c}"><span class="sw"></span>${c}. ${esc(CH[c].title)}<small>${pct(r.ok / r.n)}</small></button>`).join('')}</div>` : ''}
+  ${GROUPS.map(g => {
+    const chs = g.ch.filter(c => CH[c] && TIPS[c]);
+    return `<div class="section-h"><h2>${esc(g.name)}</h2><p>${chs.reduce((n, c) => n + TIPS[c].length, 0)} conseils</p></div>
+    <div class="stack tip-list" style="gap:12px">${chs.map(c => {
+      const r = R.get(c);
+      return `<details class="cat-ch tip-ch ch" ${hueStyle(c)} data-c="${c}" ${openTip.has(c) ? 'open' : ''}>
+        <summary><span class="n">${c}</span><div><h3>${esc(CH[c].title)}</h3><p>${TIPS[c].length} conseils${r && r.n >= 6 ? ` · ${pct(r.ok / r.n)} de réussite sur 60 jours` : ''}</p></div>${ic('i-chev')}</summary>
+        <div class="tip-body">${openTip.has(c) ? tipList(c) : ''}</div></details>`;
+    }).join('')}</div>`;
+  }).join('')}`;
+}
+function tipList(c) {
+  return `<div class="tips">${TIPS[c].map(tp => tipHTML(tp)).join('')}</div>
+    <div class="row"><button class="btn primary" data-act="tip-go" data-c="${c}">${ic('i-play')}S’entraîner sur ce chapitre</button>
+      <a class="btn" href="#catalogue" data-act="open-ch" data-c="${c}">${ic('i-book')}Voir les calculs</a></div>`;
 }
 
 // settings
@@ -870,15 +1065,17 @@ function viewSettings() {
       <details><summary class="small" style="cursor:pointer;min-height:40px">Coller une sauvegarde</summary><textarea id="impTxt" placeholder='{"v":1,"sessions":…}'></textarea><button class="btn" style="margin-top:8px" data-act="import">Importer</button></details></section>
     <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">I</span> coup de pouce · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
     <section class="card stack" style="gap:10px"><h2>Tout effacer</h2><p class="muted">Supprime toutes les sessions et les réglages, sur tous tes appareils synchronisés.</p><div><button class="btn hot" data-act="reset">Réinitialiser ma progression</button></div></section>
-    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus et les ${NFAM} familles générées ont été écrits pour cette app ; leurs réponses sont recalculées par un logiciel de calcul formel. Les chapitres 17 à 30 (bases du calcul, fonctions usuelles, complexes, sommes, arithmétique, séries, permutations, produit scalaire, deux variables) ne contiennent que des familles générées, sur les thèmes d’un cahier de calcul de première année. Rendu des formules : KaTeX.</p>
+    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus, les ${NFAM} familles générées et les ${NTIPS} conseils ont été écrits pour cette app ; les réponses sont recalculées par un logiciel de calcul formel. Les chapitres 17 à 30 (bases du calcul, fonctions usuelles, complexes, sommes, arithmétique, séries, permutations, produit scalaire, deux variables) ne contiennent que des familles générées, sur les thèmes d’un cahier de calcul de première année. Rendu des formules : KaTeX.</p>
   </div>`;
 }
 
 // ---------- routing & render ----------
-const VIEWS = { accueil: viewHome, entrainer: viewTrain, progres: viewProgress, catalogue: viewCatalogue, reglages: viewSettings };
+const VIEWS = { accueil: viewHome, entrainer: viewTrain, progres: viewProgress, catalogue: viewCatalogue, conseils: viewTips, reglages: viewSettings };
 function render(keepScroll = false) {
   if (!DATA) return;
   const y = scrollY;
+  // on the home, a refresh keeps the day's card where it is, whatever changes above it
+  const pin = keepScroll && route === 'accueil' ? $('#daily')?.getBoundingClientRect().top : null;
   charts.splice(0).forEach(ro => ro.disconnect());
   view.classList.toggle('anim', !keepScroll && motion());
   view.innerHTML = VIEWS[route]();
@@ -886,11 +1083,12 @@ function render(keepScroll = false) {
   if (route === 'entrainer') updateCount();
   if (route === 'progres') mountCharts();
   fitMath(view);
-  if (keepScroll) scrollTo(0, y); else countUp(view);
+  if (keepScroll) scrollTo(0, y + (pin != null && $('#daily') ? $('#daily').getBoundingClientRect().top - pin : 0)); else countUp(view);
 }
 function go() {
   const h = location.hash.replace('#', '');
   route = VIEWS[h] ? h : 'accueil';
+  if (route !== 'accueil') dayAbandon();
   render();
   scrollTo(0, 0);
 }
@@ -932,6 +1130,21 @@ const A = {
   'open-ch': (el, e) => { e.preventDefault(); openCh.add(+el.dataset.c); catFilter = 'all'; location.hash = '#catalogue'; if (route === 'catalogue') render(); setTimeout(() => document.querySelector(`.cat-ch[data-c="${el.dataset.c}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); },
   'cat-f': el => { catFilter = el.dataset.v; render(true); },
   heat: el => toast(el.dataset.tip),
+  'day-start': () => { if (daily().phase === 'idle') dayRun(DAILY.id); },
+  'day-next': () => { const D = daily(); if (D.phase !== 'done') return; const pool = dayPool().filter(it => it.id !== D.id); if (pool.length) dayRun(pool[Math.floor(Math.random() * pool.length)].id); },
+  'day-reveal': dayReveal,
+  'day-grade': el => dayGrade(+el.dataset.g),
+  'tips-ch': (el, e) => {
+    e.preventDefault(); closeSheet();
+    const c = +el.dataset.c;
+    openTip.add(c); location.hash = '#conseils';
+    if (route === 'conseils') render();
+    setTimeout(() => document.querySelector(`.tip-ch[data-c="${c}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60);
+  },
+  'tip-go': el => {   // ten calculations of the chapter; a chapter made of families only draws them with new numbers
+    const c = +el.dataset.c, fam = ITEMS.filter(it => it.c === c).every(it => it.g);
+    startFromCfg({ ...defCfg(), mode: fam ? 'gen' : 'reco', inc: [c], n: 10 }, 'Chapitre ' + c + ' · ' + CH[c].title);
+  },
   'weak-go': el => { const ids = el.dataset.ids.split(',').filter(Boolean); if (ids.length) startSession({ ids: ST.shuffle(ids), mode: 'retry', label: 'Points faibles' }); },
   // builder
   'b-mode': el => { B.mode = el.dataset.m; if (B.mode === 'book' && B.n === 15) B.n = 0; render(true); },
@@ -983,7 +1196,7 @@ const A = {
   reset: async () => {
     const ok = await confirmDlg({ title: 'Tout effacer ?', text: 'Toutes tes sessions et tes réglages seront supprimés, sur tous tes appareils synchronisés. Pense à exporter une sauvegarde avant.', ok: 'Tout effacer', danger: true });
     closeSheet();
-    if (ok) { await store.resetAll(); B = null; toast('Progression réinitialisée'); render(); }
+    if (ok) { await store.resetAll(); B = null; DAILY = null; toast('Progression réinitialisée'); render(); }
   },
   'gist-on': async () => {
     const tok = $('#ghTok')?.value || '';
@@ -1015,12 +1228,20 @@ document.addEventListener('toggle', e => {
   const d = e.target;
   if (!d.classList?.contains('cat-ch')) return;
   const c = +d.dataset.c;
+  if (d.classList.contains('tip-ch')) {
+    if (d.open) { openTip.add(c); const box = d.querySelector('.tip-body'); if (!box.innerHTML) { box.innerHTML = tipList(c); } } else openTip.delete(c);
+    return;
+  }
   if (d.open) { openCh.add(c); const box = d.querySelector('.cat-items'); if (!box.innerHTML) { box.innerHTML = catList(c, stats()); } }
   else openCh.delete(c);
 }, true);
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if (!$('#sheet').hidden && e.key === 'Escape') { closeSheet(); return; }
+  if (!X && route === 'accueil' && $('#sheet').hidden && !e.target.closest?.('button, a, input, textarea, select, summary')) {
+    if (DAILY?.phase === 'run' && e.key === ' ') { e.preventDefault(); dayReveal(); return; }
+    if (DAILY?.phase === 'shown' && ['1', '2', '3', ' '].includes(e.key)) { e.preventDefault(); if (e.key !== ' ') dayGrade(+e.key - 1); return; }
+  }
   if (!X || X.done || !$('#sheet').hidden) return;
   if (X.paused) { if (e.key === ' ' || e.key === 'Enter' || e.key.toLowerCase() === 'p') { e.preventDefault(); resume(); } return; }
   if ((e.key === ' ' || e.key === 'Enter') && !X.q.revealed) { e.preventDefault(); reveal(); }
@@ -1032,6 +1253,9 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { if (X && !X.done) pause(); store.flushLocal(); }
+  if (DAILY?.phase === 'run') {
+    if (document.visibilityState === 'hidden') { DAILY.acc = dayElapsed(); DAILY.since = 0; } else if (!DAILY.since) DAILY.since = now();
+  }
 });
 window.addEventListener('hashchange', go);
 window.addEventListener('resize', () => { if (X && !X.done) fitMath($('#session')); });
