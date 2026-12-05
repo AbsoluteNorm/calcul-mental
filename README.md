@@ -11,6 +11,7 @@ Elle propose :
 - statistiques de progression ;
 - un **calcul du jour** à faire directement sur l'accueil (le même sur tous les appareils), la semaine en cours jour par jour et une phrase d'accueil qui dépend de tes résultats ;
 - **175 conseils** : une méthode générale, puis les réflexes de chaque chapitre avec un exemple (onglet *Conseils*, et un conseil du jour sur l'accueil) ;
+- **quelques sons discrets**, fabriqués par l'app (aucun fichier audio) : dernières secondes et fin d'un sprint, fin d'une session, objectif du jour atteint, record battu. *Réglages → Sons* les coupe ou ajoute un clic à chaque réponse affichée ;
 - synchronisation entre appareils.
 
 **Adresse de l'app** (une fois GitHub Pages activé) : https://absolutenorm.github.io/calcul-mental/
@@ -43,6 +44,7 @@ Ce dépôt est prêt à être servi par GitHub Pages :
 | `data.json` | les énoncés et réponses du livre et des bonus, en LaTeX |
 | `js/gen.js`, `js/gen-bases.js` | les familles de calculs générés (une fonction de tirage par famille) : chapitres 1 à 16, puis 17 à 30 |
 | `js/tips.js` | les conseils, chapitre par chapitre (la clé `0` est la méthode générale) |
+| `js/sound.js` | les sons, synthétisés avec Web Audio (quelques notes par son) |
 | `vendor/katex/` | KaTeX, le moteur d'affichage des formules, inclus pour marcher hors ligne |
 | `sw.js`, `manifest.webmanifest`, `icons/` | ce qui rend l'app installable et utilisable hors ligne |
 | `src/chNN.txt` | source lisible des énoncés du livre, un fichier par chapitre ; `src/ch17-30.txt` déclare les chapitres sans énoncé du livre |

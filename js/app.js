@@ -4,6 +4,7 @@ import * as ST from './stats.js';
 import { GENERATORS } from './gen.js';
 import { BASES } from './gen-bases.js';
 import { TIPS, NTIPS } from './tips.js';
+import * as SND from './sound.js';
 
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -124,6 +125,19 @@ let toastT;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('on');
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2600);
+}
+// Sounds: 0 none, 1 the rare moments (end of a sprint or a session, daily goal, record), 2 also a click at each answer shown
+const sndLevel = () => pref('snd', 1);
+const sfx = (name, min = 1) => { if (sndLevel() >= min) SND.play(name); };
+// What a saved attempt deserves: the daily goal just reached, or a personal best. nBefore: today's count before it.
+let recAt = 0;
+function cheer(it, d, record, nBefore) {
+  const goal = pref('goal', 20);
+  if (nBefore < goal && nBefore + 1 >= goal) { toast(`Objectif du jour atteint : ${goal} calculs` + (record ? ` · record sur ${it.id}` : '')); sfx('goal'); }
+  else if (record) {
+    toast('Nouveau record sur ' + it.id + ' : ' + fmt(d));
+    if (Date.now() - recAt > 60e3) { recAt = Date.now(); sfx('record'); }   // every record has its toast, but the sound stays rare
+  }
 }
 let Cver = -1, Cc = null;
 const stats = () => { if (Cver !== S.ver) { Cc = ST.compute(S.sessions); Cver = S.ver; } return Cc; };
@@ -288,6 +302,7 @@ function nextQ() {
 function reveal() {
   if (!X?.q || X.q.revealed || X.paused) return;
   X.q.acc = qElapsed(); X.q.since = 0; X.q.d = X.q.acc; X.q.revealed = true;
+  sfx('click', 2);
   X.q.fx = true;
   renderQ(false);
   X.q.fx = false;
@@ -305,8 +320,9 @@ function grade(g) {
   const record = g === 2 && o?.best && a.d < o.best;
   X.rec.a.push(a); X.rec.t1 = a.t;
   X.results.push({ id: it.id, d: a.d, g, inst: X.q.inst });
+  const nBefore = C.days.get(ST.dayKey(a.t))?.n || 0;
   store.saveSession({ ...X.rec, a: X.rec.a.slice() });
-  if (record) toast('Nouveau record sur ' + it.id + ' : ' + fmt(a.d));
+  cheer(it, a.d, record, nBefore);
   X.combo = g === 2 ? (X.combo || 0) + 1 : 0;   // successes in a row
   X.i++;
   advance(g);
@@ -343,8 +359,10 @@ function onTick() {
   if (!X || X.done) return;
   const el = $('#clk');
   if (X.sprint) {
-    const left = sprintLeft();
+    const left = sprintLeft(), sec = Math.ceil(left / 1000);
+    if (!X.timeUp && sec >= 1 && sec <= 5 && sec !== X.sprint.beep) { X.sprint.beep = sec; sfx('tick'); }   // the last five seconds
     if (left <= 0 && !X.timeUp) {
+      sfx('timeup');
       X.timeUp = true; X.sprint.used = X.sprint.total; X.sprint.since = 0;
       if (!X.results.length && !X.q?.revealed) { reveal(); }
       toast('Temps écoulé : termine ce calcul.');
@@ -499,6 +517,7 @@ function finish() {
   $('#session').scrollTop = 0;
   countUp($('#session'));
   if (score >= .8 && n >= 5) confetti();
+  if (n >= 3) sfx(score >= .8 && n >= 5 ? 'great' : 'done');
 }
 function confetti() {
   const box = document.createElement('div'); box.className = 'confetti';
@@ -595,16 +614,17 @@ function dayRun(id) {
 function dayReveal() {
   const D = DAILY; if (D?.phase !== 'run') return;
   D.acc = dayElapsed(); D.since = 0; D.d = Math.round(D.acc / 100) * 100; D.phase = 'shown';
+  sfx('click', 2);
   clearInterval(dayTick);
   dayPaint(true);
 }
 function dayGrade(g) {
   const D = DAILY; if (D?.phase !== 'shown') return;
-  const it = BYID.get(D.id), o = stats().st.get(it.id), t = now();
-  const record = g === 2 && o?.best && D.d < o.best;
+  const it = BYID.get(D.id), C = stats(), o = C.st.get(it.id), t = now();
+  const record = g === 2 && o?.best && D.d < o.best, nBefore = C.days.get(ST.dayKey(t))?.n || 0;
   D.g = g; D.phase = 'done';
   store.saveSession({ id: store.rid(), m: 'single', lb: DAY_LABEL, t0: t - D.d, t1: t, dev: S.dev, a: [{ i: it.id, t, d: D.d, g }] });
-  if (record) toast('Nouveau record sur ' + it.id + ' : ' + fmt(D.d));
+  cheer(it, D.d, record, nBefore);
   dayPaint(true);
 }
 function dayPaint(fx = false) {
@@ -1048,8 +1068,10 @@ function syncText() {
   if (sync.msg) return sync.msg;
   return S.localOk ? 'Enregistré sur cet appareil' : 'Stockage local indisponible';
 }
+const SND_LIST = [['tick', 'Dernières secondes d’un sprint', 1], ['timeup', 'Fin du sprint', 1], ['done', 'Fin de session', 1], ['great', 'Très bonne session', 1],
+  ['goal', 'Objectif du jour atteint', 1], ['record', 'Record battu', 1], ['click', 'Réponse affichée', 2]];
 function viewSettings() {
-  const off = progOff(), tg = targets(), goal = pref('goal', 20);
+  const off = progOff(), tg = targets(), goal = pref('goal', 20), snd = sndLevel();
   return `<header class="hello"><div><h1>Réglages</h1><p>Synchronisation, programme, objectifs et sauvegardes.</p></div></header>
   <div class="stack">
     <section class="card stack" id="syncCard" style="gap:12px">${syncCard()}</section>
@@ -1059,6 +1081,11 @@ function viewSettings() {
       <div><h3 style="margin-bottom:8px">Calculs par jour</h3><div class="seg">${[10, 20, 30, 50, 80].map(v => `<button data-act="goal" data-v="${v}" aria-pressed="${goal === v}">${v}</button>`).join('')}</div></div>
       <div><h3 style="margin-bottom:8px">Temps cible par calcul</h3><p class="small muted" style="margin-bottom:10px">Sert à repérer les calculs trop lents dans le bilan et les statistiques.</p>
         <div class="grid g3">${[1, 2, 3].map(l => `<label class="field"><span>${stars(l)} en secondes</span><input type="number" min="5" max="900" step="5" inputmode="numeric" data-act="target" data-l="${l}" value="${tg[l]}"></label>`).join('')}</div></div></section>
+    <section class="card stack" style="gap:12px"><h2>${ic('i-sound')} Sons</h2>
+      <p class="muted">Quelques sons courts et discrets, fabriqués par l’app elle-même : fin d’un sprint, fin d’une session, objectif du jour atteint, record battu. « Complets » ajoute un clic à chaque réponse affichée.</p>
+      <div><div class="seg" role="group" aria-label="Sons">${['Coupés', 'Discrets', 'Complets'].map((l, v) => `<button data-act="snd" data-v="${v}" aria-pressed="${snd === v}">${l}</button>`).join('')}</div></div>
+      ${snd ? `<div><h3 style="margin-bottom:8px">Écouter</h3><div class="chips">${SND_LIST.filter(x => x[2] <= snd).map(([k, l]) => `<button class="chip" data-act="snd-play" data-s="${k}">${ic('i-sound')}${l}</button>`).join('')}</div></div>` : ''}
+      <p class="tiny muted">Le volume est celui de l’appareil. Sur iPhone et iPad, le mode silencieux coupe ces sons.</p></section>
     <section class="card stack" style="gap:12px"><h2>Sauvegarde</h2><p class="muted">Exporte toute ta progression dans un fichier texte (JSON), ou réimporte-la : les données sont fusionnées, rien n'est écrasé.</p>
       <div class="row"><button class="btn" data-act="export">Copier la sauvegarde</button>${store.canGist() ? '<button class="btn" data-act="export-file">Télécharger le fichier</button>' : ''}
         <label class="btn">Importer un fichier<input type="file" accept=".json,application/json,text/plain" data-act="import-file" hidden></label></div>
@@ -1186,6 +1213,8 @@ const A = {
   // settings
   prog: el => { const c = +el.dataset.c; const off = progOff(); setPref('progOff', off.includes(c) ? off.filter(x => x !== c) : [...off, c]); render(true); },
   goal: el => { setPref('goal', +el.dataset.v); render(true); },
+  snd: el => { const v = +el.dataset.v; setPref('snd', v); render(true); if (v) { SND.unlock(); SND.play(v === 2 ? 'click' : 'done'); } },
+  'snd-play': el => { if (!SND.play(el.dataset.s)) toast('Le son n’a pas pu démarrer sur cet appareil.'); },
   export: async () => { try { await navigator.clipboard.writeText(store.exportJSON()); toast('Sauvegarde copiée dans le presse-papiers'); } catch { toast('Copie refusée par le navigateur'); } },
   'export-file': () => {
     const a = document.createElement('a');
@@ -1209,6 +1238,8 @@ const A = {
   'gist-sync': () => store.syncNow(),
   'gist-off': () => { store.disconnectGist(); render(true); },
 };
+// audio may only start inside a gesture: every touch, click or key press wakes it up (before the action that plays)
+for (const ev of ['touchend', 'click', 'keydown']) document.addEventListener(ev, () => { if (sndLevel()) SND.unlock(); }, { capture: true, passive: true });
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
   if (!el || el.tagName === 'INPUT') return;
