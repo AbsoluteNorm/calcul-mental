@@ -1,0 +1,135 @@
+# 8 | Équivalents
+@ 8.B1 | 1
+Q: $e^x-1-x$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.B2 | 1
+Q: $\ch x-1$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.B3 | 1
+Q: $\tan x-x$ en $0$
+A: $\dfrac{x^3}{3}$
+@ 8.B4 | 1
+Q: $\arcsin x-x$ en $0$
+A: $\dfrac{x^3}{6}$
+@ 8.B5 | 1
+Q: $\sqrt{1+x}-\sqrt{1-x}$ en $0$
+A: $x$
+@ 8.B6 | 1
+Q: $e^x-\cos x$ en $0$
+A: $x$
+@ 8.B7 | 1
+Q: $\cos x-\ch x$ en $0$
+A: $-x^2$
+@ 8.B8 | 1
+Q: $\sin 2x-2\sin x$ en $0$
+A: $-x^3$
+@ 8.B9 | 1
+Q: $\ln(1+x)+\ln(1-x)$ en $0$
+A: $-x^2$
+@ 8.B10 | 1
+Q: $\sqrt{\cos x}-1$ en $0$
+A: $-\dfrac{x^2}{4}$
+@ 8.B11 | 1
+Q: $\ln(\ch x)$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.B12 | 2
+Q: $\dfrac{1}{1+x}-e^{-x}$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.B13 | 2
+Q: $\ln(1+x)-\sin x$ en $0$
+A: $-\dfrac{x^2}{2}$
+@ 8.B14 | 2
+Q: $\tan x-\sh x$ en $0$
+A: $\dfrac{x^3}{6}$
+@ 8.B15 | 2
+Q: $\arctan x-\sin x$ en $0$
+A: $-\dfrac{x^3}{6}$
+@ 8.B16 | 2
+Q: $\arcsin x-\arctan x$ en $0$
+A: $\dfrac{x^3}{2}$
+@ 8.B17 | 2
+Q: $\sqrt{1+2x}-\sqrt[3]{1+3x}$ en $0$
+A: $\dfrac{x^2}{2}$
+@ 8.B18 | 2
+Q: $e^{\sin x}-e^x$ en $0$
+A: $-\dfrac{x^3}{6}$
+@ 8.B19 | 2
+Q: $(1+x)^{1/x}-e$ en $0$
+A: $-\dfrac{ex}{2}$
+@ 8.B20 | 2
+Q: $\dfrac{1}{\sin x}-\dfrac{1}{x}$ en $0$
+A: $\dfrac{x}{6}$
+@ 8.B21 | 2
+Q: $(\cos x)^x-1$ en $0$
+A: $-\dfrac{x^3}{2}$
+@ 8.B22 | 3
+Q: $\ln(1+x)-\ln(1+\sin x)$ en $0$
+A: $\dfrac{x^3}{6}$
+@ 8.B23 | 1
+Q: $\ln x$ en $1$
+A: $x-1$
+@ 8.B24 | 1
+Q: $\cos x$ en $\pi/2$
+A: $\dfrac{\pi}{2}-x$
+@ 8.B25 | 2
+Q: $x^x-x$ en $1$
+A: $(x-1)^2$
+@ 8.B26 | 1
+Q: $\sh x$ en $+\infty$
+A: $\dfrac{e^x}{2}$
+@ 8.B27 | 1
+Q: $e^{1/x}-1$ en $+\infty$
+A: $\dfrac{1}{x}$
+@ 8.B28 | 2
+Q: $\th x-1$ en $+\infty$
+A: $-2e^{-2x}$
+@ 8.B29 | 2
+Q: $x\ln\left(1+\dfrac{1}{x}\right)-1$ en $+\infty$
+A: $-\dfrac{1}{2x}$
+@ 8.B30 | 2
+Q: $\sqrt{x^2+x}-x-\dfrac{1}{2}$ en $+\infty$
+A: $-\dfrac{1}{8x}$
+@ 8.B31 | 2
+Q: $\ln\left(1+e^x\right)$ en $-\infty$
+A: $e^x$
+@ 8.B32 | 1
+Q: $\ln\left(1+\dfrac{1}{n}\right)-\dfrac{1}{n}$
+A: $-\dfrac{1}{2n^2}$
+@ 8.B33 | 1
+Q: $1-\cos\dfrac{1}{n}$
+A: $\dfrac{1}{2n^2}$
+@ 8.B34 | 1
+Q: $\tan\dfrac{1}{n}-\dfrac{1}{n}$
+A: $\dfrac{1}{3n^3}$
+@ 8.B35 | 1
+Q: $\ln\left(n^2+n+1\right)-2\ln n$
+A: $\dfrac{1}{n}$
+@ 8.B36 | 1
+Q: $\binom{n}{2}$
+A: $\dfrac{n^2}{2}$
+@ 8.B37 | 1
+Q: $\sum_{k=1}^{n}k^3$
+A: $\dfrac{n^4}{4}$
+@ 8.B38 | 1
+Q: $\sum_{k=0}^{n}2^k$
+A: $2^{n+1}$
+@ 8.B39 | 2
+Q: $\sqrt[3]{n+1}-\sqrt[3]{n}$
+A: $\dfrac{1}{3n^{2/3}}$
+@ 8.B40 | 2
+Q: $\sum_{k=1}^{n}\dfrac{1}{\sqrt{k}}$
+A: $2\sqrt{n}$
+H: comparaison série-intégrale
+@ 8.B41 | 2
+Q: $\sum_{k=n+1}^{2n}\dfrac{1}{k^2}$
+A: $\dfrac{1}{2n}$
+@ 8.B42 | 2
+Q: $n!$
+A: $\sqrt{2\pi n}\left(\dfrac{n}{e}\right)^n$
+H: formule de Stirling
+@ 8.B43 | 2
+Q: $\sum_{k=1}^{n}k!$
+A: $n!$
+@ 8.B44 | 3
+Q: $\left(1+\dfrac{1}{n}\right)^n-\left(1+\dfrac{1}{n+1}\right)^{n+1}$
+A: $-\dfrac{e}{2n^2}$

@@ -1,0 +1,134 @@
+# 9 | Développements limités
+## Développements limités en $0$
+@ 9.B1 | 1
+Q: $\dfrac{1}{1+x^2}$ à l'ordre 6
+A: $1-x^2+x^4-x^6+o(x^6)$
+@ 9.B2 | 1
+Q: $\ch x$ à l'ordre 6
+A: $1+\dfrac{x^2}{2}+\dfrac{x^4}{24}+\dfrac{x^6}{720}+o(x^6)$
+@ 9.B3 | 1
+Q: $\arctan x$ à l'ordre 7
+A: $x-\dfrac{x^3}{3}+\dfrac{x^5}{5}-\dfrac{x^7}{7}+o(x^7)$
+@ 9.B4 | 1
+Q: $\dfrac{1}{(1-x)^2}$ à l'ordre 4
+A: $1+2x+3x^2+4x^3+5x^4+o(x^4)$
+@ 9.B5 | 1
+Q: $\ln\dfrac{1+x}{1-x}$ à l'ordre 5
+A: $2x+\dfrac{2x^3}{3}+\dfrac{2x^5}{5}+o(x^5)$
+@ 9.B6 | 1
+Q: $\sqrt[3]{1+x}$ à l'ordre 3
+A: $1+\dfrac{x}{3}-\dfrac{x^2}{9}+\dfrac{5x^3}{81}+o(x^3)$
+@ 9.B7 | 1
+Q: $\cos^2 x$ à l'ordre 4
+A: $1-x^2+\dfrac{x^4}{3}+o(x^4)$
+@ 9.B8 | 1
+Q: $\sin x\cos x$ à l'ordre 5
+A: $x-\dfrac{2x^3}{3}+\dfrac{2x^5}{15}+o(x^5)$
+H: $\frac{1}{2}\sin 2x$
+@ 9.B9 | 1
+Q: $e^{-x^2}$ à l'ordre 6
+A: $1-x^2+\dfrac{x^4}{2}-\dfrac{x^6}{6}+o(x^6)$
+@ 9.B10 | 1
+Q: $\dfrac{1}{\sqrt{1+x}}$ à l'ordre 3
+A: $1-\dfrac{x}{2}+\dfrac{3x^2}{8}-\dfrac{5x^3}{16}+o(x^3)$
+@ 9.B11 | 2
+Q: $\dfrac{1}{\cos x}$ à l'ordre 4
+A: $1+\dfrac{x^2}{2}+\dfrac{5x^4}{24}+o(x^4)$
+@ 9.B12 | 2
+Q: $\dfrac{x}{\sin x}$ à l'ordre 4
+A: $1+\dfrac{x^2}{6}+\dfrac{7x^4}{360}+o(x^4)$
+@ 9.B13 | 2
+Q: $e^x\cos x$ à l'ordre 4
+A: $1+x-\dfrac{x^3}{3}-\dfrac{x^4}{6}+o(x^4)$
+@ 9.B14 | 2
+Q: $\sqrt{1+\sin x}$ à l'ordre 3
+A: $1+\dfrac{x}{2}-\dfrac{x^2}{8}-\dfrac{x^3}{48}+o(x^3)$
+@ 9.B15 | 2
+Q: $\tan^2 x$ à l'ordre 6
+A: $x^2+\dfrac{2x^4}{3}+\dfrac{17x^6}{45}+o(x^6)$
+@ 9.B16 | 2
+Q: $\dfrac{1}{1+x+x^2}$ à l'ordre 6
+A: $1-x+x^3-x^4+x^6+o(x^6)$
+H: $\frac{1-x}{1-x^3}$
+@ 9.B17 | 2
+Q: $\ln\left(1+x+\dfrac{x^2}{2}\right)$ à l'ordre 4
+A: $x-\dfrac{x^3}{6}+\dfrac{x^4}{8}+o(x^4)$
+@ 9.B18 | 2
+Q: $\sh x\sin x$ à l'ordre 6
+A: $x^2-\dfrac{x^6}{90}+o(x^6)$
+@ 9.B19 | 2
+Q: $\cos(\sin x)$ à l'ordre 4
+A: $1-\dfrac{x^2}{2}+\dfrac{5x^4}{24}+o(x^4)$
+@ 9.B20 | 2
+Q: $\ln(1+\tan x)$ à l'ordre 3
+A: $x-\dfrac{x^2}{2}+\dfrac{2x^3}{3}+o(x^3)$
+@ 9.B21 | 2
+Q: $e^{\tan x}$ à l'ordre 3
+A: $1+x+\dfrac{x^2}{2}+\dfrac{x^3}{2}+o(x^3)$
+@ 9.B22 | 2
+Q: $\dfrac{1}{1+\sin x}$ à l'ordre 3
+A: $1-x+x^2-\dfrac{5x^3}{6}+o(x^3)$
+@ 9.B23 | 2
+Q: $(\arcsin x)^2$ à l'ordre 4
+A: $x^2+\dfrac{x^4}{3}+o(x^4)$
+@ 9.B24 | 2
+Q: $\sqrt{\dfrac{1+x}{1-x}}$ à l'ordre 3
+A: $1+x+\dfrac{x^2}{2}+\dfrac{x^3}{2}+o(x^3)$
+H: $(1+x)(1-x^2)^{-1/2}$
+@ 9.B25 | 2
+Q: $\arctan\dfrac{1+x}{1-x}$ à l'ordre 5
+A: $\dfrac{\pi}{4}+x-\dfrac{x^3}{3}+\dfrac{x^5}{5}+o(x^5)$
+H: c'est $\frac{\pi}{4}+\arctan x$
+@ 9.B26 | 3
+Q: $\arctan\dfrac{1}{1+x}$ à l'ordre 3
+A: $\dfrac{\pi}{4}-\dfrac{x}{2}+\dfrac{x^2}{4}-\dfrac{x^3}{12}+o(x^3)$
+H: dériver, développer, intégrer
+@ 9.B27 | 3
+Q: $(\cos x)^{\sin x}$ à l'ordre 5
+A: $1-\dfrac{x^3}{2}+o(x^5)$
+@ 9.B28 | 3
+Q: $\dfrac{1}{x}-\dfrac{1}{\ln(1+x)}$ à l'ordre 2
+A: $-\dfrac{1}{2}+\dfrac{x}{12}-\dfrac{x^2}{24}+o(x^2)$
+@ 9.B29 | 3
+Q: $\ln\dfrac{\tan x}{x}$ à l'ordre 4
+A: $\dfrac{x^2}{3}+\dfrac{7x^4}{90}+o(x^4)$
+@ 9.B30 | 3
+Q: $\left(\dfrac{\sin x}{x}\right)^{1/x^2}$ à l'ordre 2
+A: $e^{-1/6}\left(1-\dfrac{x^2}{180}\right)+o(x^2)$
+@ 9.B31 | 1
+Q: $\dfrac{1}{x}$ en $2$ à l'ordre 3
+A: $\dfrac{1}{2}-\dfrac{h}{4}+\dfrac{h^2}{8}-\dfrac{h^3}{16}+o(h^3)$, $x=2+h$
+@ 9.B32 | 1
+Q: $e^x$ en $1$ à l'ordre 3
+A: $e\left(1+h+\dfrac{h^2}{2}+\dfrac{h^3}{6}\right)+o(h^3)$, $x=1+h$
+@ 9.B33 | 1
+Q: $\ln x$ en $2$ à l'ordre 2
+A: $\ln 2+\dfrac{h}{2}-\dfrac{h^2}{8}+o(h^2)$, $x=2+h$
+@ 9.B34 | 2
+Q: $\sqrt{x}$ en $1$ à l'ordre 3
+A: $1+\dfrac{h}{2}-\dfrac{h^2}{8}+\dfrac{h^3}{16}+o(h^3)$, $x=1+h$
+@ 9.B35 | 2
+Q: $\cos x$ en $\pi/3$ à l'ordre 2
+A: $\dfrac{1}{2}-\dfrac{\sqrt{3}}{2}h-\dfrac{h^2}{4}+o(h^2)$, $x=\dfrac{\pi}{3}+h$
+## Développements asymptotiques en $+\infty$
+@ 9.B36 | 1
+Q: $\dfrac{x+1}{x-1}$ à la précision $o\left(\dfrac{1}{x^2}\right)$
+A: $1+\dfrac{2}{x}+\dfrac{2}{x^2}+o\left(\dfrac{1}{x^2}\right)$
+@ 9.B37 | 2
+Q: $\sqrt{x^2+1}$ à la précision $o\left(\dfrac{1}{x^3}\right)$
+A: $x+\dfrac{1}{2x}-\dfrac{1}{8x^3}+o\left(\dfrac{1}{x^3}\right)$
+@ 9.B38 | 2
+Q: $x\ln\left(1+\dfrac{1}{x}\right)$ à la précision $o\left(\dfrac{1}{x^2}\right)$
+A: $1-\dfrac{1}{2x}+\dfrac{1}{3x^2}+o\left(\dfrac{1}{x^2}\right)$
+@ 9.B39 | 2
+Q: $\ln(x+1)$ à la précision $o\left(\dfrac{1}{x^2}\right)$
+A: $\ln x+\dfrac{1}{x}-\dfrac{1}{2x^2}+o\left(\dfrac{1}{x^2}\right)$
+@ 9.B40 | 2
+Q: $x^2\left(e^{1/x}-1\right)$ à la précision $o\left(\dfrac{1}{x}\right)$
+A: $x+\dfrac{1}{2}+\dfrac{1}{6x}+o\left(\dfrac{1}{x}\right)$
+@ 9.B41 | 2
+Q: $(x+1)e^{1/x}$ à la précision $o\left(\dfrac{1}{x}\right)$
+A: $x+2+\dfrac{3}{2x}+o\left(\dfrac{1}{x}\right)$
+@ 9.B42 | 3
+Q: $\sqrt[3]{x^3+x}$ à la précision $o\left(\dfrac{1}{x^3}\right)$
+A: $x+\dfrac{1}{3x}-\dfrac{1}{9x^3}+o\left(\dfrac{1}{x^3}\right)$

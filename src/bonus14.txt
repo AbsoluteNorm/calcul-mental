@@ -1,0 +1,99 @@
+# 14 | Intégration par parties
+@ 14.B1 | 1
+Q: $\int_0^1 xe^{2x}\,\dd x$
+A: $\dfrac{e^2+1}{4}$
+@ 14.B2 | 1
+Q: $\int_0^{\pi/2} x\sin 2x\,\dd x$
+A: $\dfrac{\pi}{4}$
+@ 14.B3 | 1
+Q: $\int_0^{\pi/4} x\cos 2x\,\dd x$
+A: $\dfrac{\pi}{8}-\dfrac{1}{4}$
+@ 14.B4 | 1
+Q: $\int_0^{\ln 2} xe^x\,\dd x$
+A: $2\ln 2-1$
+@ 14.B5 | 1
+Q: $\int_0^{1/2} \arcsin x\,\dd x$
+A: $\dfrac{\pi}{12}+\dfrac{\sqrt{3}}{2}-1$
+@ 14.B6 | 1
+Q: $\int_0^{\sqrt{3}} \arctan x\,\dd x$
+A: $\dfrac{\pi}{\sqrt{3}}-\ln 2$
+@ 14.B7 | 1
+Q: $\int_1^e \frac{\ln x}{\sqrt{x}}\,\dd x$
+A: $4-2\sqrt{e}$
+@ 14.B8 | 1
+Q: $\int_1^e \frac{\ln x}{x^3}\,\dd x$
+A: $\dfrac{1}{4}-\dfrac{3}{4e^2}$
+@ 14.B9 | 1
+Q: $\int_1^{+\infty} \frac{\ln x}{x^2}\,\dd x$
+A: $1$
+@ 14.B10 | 2
+Q: $\int_0^1 x\,2^x\,\dd x$
+A: $\dfrac{2}{\ln 2}-\dfrac{1}{\ln^2 2}$
+@ 14.B11 | 2
+Q: $\int_0^1 x\ch x\,\dd x$
+A: $1-\dfrac{1}{e}$
+@ 14.B12 | 2
+Q: $\int_0^{\pi} x^2\sin x\,\dd x$
+A: $\pi^2-4$
+@ 14.B13 | 2
+Q: $\int_0^{\pi/2} x^2\cos x\,\dd x$
+A: $\dfrac{\pi^2}{4}-2$
+@ 14.B14 | 2
+Q: $\int_0^1 x^3e^x\,\dd x$
+A: $6-2e$
+@ 14.B15 | 2
+Q: $\int_0^1 x^2e^{-x}\,\dd x$
+A: $2-\dfrac{5}{e}$
+@ 14.B16 | 2
+Q: $\int_1^e x\ln^2 x\,\dd x$
+A: $\dfrac{e^2-1}{4}$
+@ 14.B17 | 2
+Q: $\int_0^{\pi/2} e^x\sin x\,\dd x$
+A: $\dfrac{e^{\pi/2}+1}{2}$
+@ 14.B18 | 2
+Q: $\int_0^{\pi} e^{-x}\cos x\,\dd x$
+A: $\dfrac{1+e^{-\pi}}{2}$
+@ 14.B19 | 2
+Q: $\int_0^{\pi/2} e^{2x}\cos x\,\dd x$
+A: $\dfrac{e^{\pi}-2}{5}$
+@ 14.B20 | 2
+Q: $\int_0^1 \ln\left(1+x^2\right)\dd x$
+A: $\ln 2-2+\dfrac{\pi}{2}$
+@ 14.B21 | 2
+Q: $\int_0^1 x\ln\left(1+x^2\right)\dd x$
+A: $\ln 2-\dfrac{1}{2}$
+@ 14.B22 | 2
+Q: $\int_0^1 \arctan\sqrt{x}\,\dd x$
+A: $\dfrac{\pi}{2}-1$
+@ 14.B23 | 2
+Q: $\int_0^1 \ln\left(x+\sqrt{1+x^2}\right)\dd x$
+A: $\ln\left(1+\sqrt{2}\right)-\sqrt{2}+1$
+@ 14.B24 | 2
+Q: $\int_{\pi/4}^{\pi/2} \frac{x}{\sin^2 x}\,\dd x$
+A: $\dfrac{\pi}{4}+\dfrac{\ln 2}{2}$
+@ 14.B25 | 2
+Q: $\int_0^1 \sqrt{x}\ln x\,\dd x$
+A: $-\dfrac{4}{9}$
+H: intégrale impropre
+@ 14.B26 | 2
+Q: $\int_0^{+\infty} x^3e^{-2x}\,\dd x$
+A: $\dfrac{3}{8}$
+@ 14.B27 | 2
+Q: $\int_0^{+\infty} e^{-2x}\sin x\,\dd x$
+A: $\dfrac{1}{5}$
+@ 14.B28 | 3
+Q: $\int_0^1 x\arcsin x\,\dd x$
+A: $\dfrac{\pi}{8}$
+@ 14.B29 | 3
+Q: $\int_0^1 (\arcsin x)^2\,\dd x$
+A: $\dfrac{\pi^2}{4}-2$
+@ 14.B30 | 3
+Q: $\int_0^1 x^2\ln(1+x)\,\dd x$
+A: $\dfrac{2\ln 2}{3}-\dfrac{5}{18}$
+@ 14.B31 | 3
+Q: $\int_0^{\pi/2} \cos x\ln(1+\cos x)\,\dd x$
+A: $\dfrac{\pi}{2}-1$
+@ 14.B32 | 3
+Q: $\int_0^1 \frac{xe^x}{(1+x)^2}\,\dd x$
+A: $\dfrac{e}{2}-1$
+H: $\dfrac{xe^x}{(1+x)^2}=\left(\dfrac{e^x}{1+x}\right)'$

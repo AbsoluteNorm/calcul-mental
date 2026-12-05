@@ -10,6 +10,7 @@ export const STATUS = {
   master: { label: 'Maîtrisé', cls: 'master' },
 };
 export const STATUS_ORDER = ['master', 'ok', 'weak', 'ko', 'new'];
+const FAMILY = /\.G\d+$/;   // ids of generated families
 export const GRADE = [{ label: 'Raté', cls: 'g0' }, { label: 'Hésitant', cls: 'g1' }, { label: 'Réussi', cls: 'g2' }];
 
 export function dayKey(t) {
@@ -30,9 +31,13 @@ export function compute(sessions) {
     if (!o) { o = { n: 0, g: [0, 0, 0], tSum: 0, best: 0, box: 0, last: 0, lastG: -1, h: [] }; st.set(a.i, o); }
     o.n++; o.g[a.g]++; o.tSum += a.d;
     if (a.g === 2 && (!o.best || a.d < o.best)) o.best = a.d;
-    if (a.g === 2) o.box = o.n === 1 ? 2 : Math.min(o.box + 1, INTERVALS.length - 1);
-    else if (a.g === 1) o.box = o.box <= 2 ? 1 : o.box - 1;
-    else o.box = 0;
+    if (a.g === 2) {
+      // a generated family (new numbers at every draw) moves up once a day at most:
+      // five draws in a row are one session, not five spaced reviews
+      const day = dayKey(a.t);
+      if (!(FAMILY.test(a.i) && o.up === day)) { o.box = o.n === 1 ? 2 : Math.min(o.box + 1, INTERVALS.length - 1); o.up = day; }
+    } else if (a.g === 1) o.box = o.box <= 2 ? 1 : o.box - 1;
+    else { o.box = 0; o.up = null; }
     o.last = a.t; o.lastG = a.g; o.h.push(a);
     const k = dayKey(a.t);
     let d = days.get(k);

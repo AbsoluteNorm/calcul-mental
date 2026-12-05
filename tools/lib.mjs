@@ -7,6 +7,8 @@
 //   Q: $f(x)=x^x$                    <- statement: text, with math between $...$
 //   A: $x^x(\ln x+1)$                <- answer
 //   H: poser $X=x+\frac1x$           <- optional: the idea / method from the corrigé
+// Bonus exercises (src/bonusNN.txt, ids like 6.B12) use the same format under a "# 6 | Dérivées" header;
+// their extra fields V:, P:, M: and D: are read by tools/verify_bonus.py only.
 // Lines starting with % are comments. A line starting with "+ " continues the previous field.
 
 import fs from 'node:fs';
@@ -54,15 +56,16 @@ export function parseText(text, file = '?') {
     if (line.startsWith('@')) {
       const [id, lv] = line.slice(1).split('|').map(s => s.trim());
       if (!ch) errors.push(`${where}: item before chapter header`);
-      if (!/^\d+\.\d+$/.test(id)) errors.push(`${where}: bad id "${id}"`);
+      if (!/^\d+\.B?\d+$/.test(id)) errors.push(`${where}: bad id "${id}"`);
       if (!['1', '2', '3'].includes(lv)) errors.push(`${where}: bad level "${lv}" for ${id}`);
       if (ch && id.split('.')[0] != ch.n) errors.push(`${where}: id ${id} not in chapter ${ch.n}`);
       cur = { id, c: ch ? ch.n : 0, s: sub, l: +lv, q: '', a: '', h: '' };
       items.push(cur); lastField = null; return;
     }
-    const m = line.match(/^([QAH]):\s?(.*)$/);
+    const m = line.match(/^([QAHVPMD]):\s?(.*)$/);
     if (m) {
       if (!cur) { errors.push(`${where}: field outside item`); return; }
+      if ('VPMD'.includes(m[1])) { lastField = null; return; }
       const k = m[1].toLowerCase();
       if (cur[k]) errors.push(`${where}: duplicate ${m[1]} for ${cur.id}`);
       cur[k] = m[2].trim(); lastField = k; return;

@@ -1,0 +1,161 @@
+# 7 | Limites
+## Limites de fonctions
+@ 7.B1 | 1
+Q: $\lim_{x\to0}\dfrac{1-\cos x}{x^2}$
+A: $\dfrac{1}{2}$
+@ 7.B2 | 1
+Q: $\lim_{x\to0}\dfrac{\ln(1+x)-x}{x^2}$
+A: $-\dfrac{1}{2}$
+@ 7.B3 | 1
+Q: $\lim_{x\to0}\dfrac{\tan x-x}{x^3}$
+A: $\dfrac{1}{3}$
+@ 7.B4 | 1
+Q: $\lim_{x\to0}\dfrac{\sh x-x}{x^3}$
+A: $\dfrac{1}{6}$
+@ 7.B5 | 1
+Q: $\lim_{x\to0}\dfrac{\arctan x-x}{x^3}$
+A: $-\dfrac{1}{3}$
+@ 7.B6 | 1
+Q: $\lim_{x\to0}\dfrac{\cos x-1+\frac{x^2}{2}}{x^4}$
+A: $\dfrac{1}{24}$
+@ 7.B7 | 1
+Q: $\lim_{x\to0}\dfrac{\sqrt{1+x}-1-\frac{x}{2}}{x^2}$
+A: $-\dfrac{1}{8}$
+@ 7.B8 | 1
+Q: $\lim_{x\to0}\dfrac{e^x-e^{-x}}{\sin x}$
+A: $2$
+@ 7.B9 | 1
+Q: $\lim_{x\to0}\dfrac{2^x-1}{x}$
+A: $\ln 2$
+@ 7.B10 | 1
+Q: $\lim_{x\to1}\dfrac{\ln x}{x-1}$
+A: $1$
+@ 7.B11 | 1
+Q: $\lim_{x\to1}\dfrac{\sqrt{x}-1}{x-1}$
+A: $\dfrac{1}{2}$
+@ 7.B12 | 1
+Q: $\lim_{x\to\pi}\dfrac{\sin x}{\pi-x}$
+A: $1$
+@ 7.B13 | 1
+Q: $\lim_{x\to\pi/4}\dfrac{\tan x-1}{x-\pi/4}$
+A: $2$
+H: nombre dérivé de $\tan$ en $\frac{\pi}{4}$
+@ 7.B14 | 1
+Q: $\lim_{x\to0^+}x\ln x$
+A: $0$
+@ 7.B15 | 1
+Q: $\lim_{x\to0^+}x^{1/\ln x}$
+A: $e$
+@ 7.B16 | 2
+Q: $\lim_{x\to0}\dfrac{\sin x-x\cos x}{x^3}$
+A: $\dfrac{1}{3}$
+@ 7.B17 | 2
+Q: $\lim_{x\to0}\dfrac{\ln(1+x)-\sin x}{x^2}$
+A: $-\dfrac{1}{2}$
+@ 7.B18 | 2
+Q: $\lim_{x\to0}\dfrac{e^x-\cos x-x}{x^2}$
+A: $1$
+@ 7.B19 | 2
+Q: $\lim_{x\to0}\left(\dfrac{1}{x}-\dfrac{1}{\ln(1+x)}\right)$
+A: $-\dfrac{1}{2}$
+@ 7.B20 | 2
+Q: $\lim_{x\to0}\left(\dfrac{1}{x^2}-\dfrac{1}{\tan^2 x}\right)$
+A: $\dfrac{2}{3}$
+@ 7.B21 | 2
+Q: $\lim_{x\to0}(1+\sin x)^{1/x}$
+A: $e$
+@ 7.B22 | 2
+Q: $\lim_{x\to0}\left(\dfrac{1+x}{1-x}\right)^{1/x}$
+A: $e^2$
+@ 7.B23 | 2
+Q: $\lim_{x\to0}(\ch x)^{1/x^2}$
+A: $\sqrt{e}$
+@ 7.B24 | 2
+Q: $\lim_{x\to0}\dfrac{x-\arcsin x}{x-\tan x}$
+A: $\dfrac{1}{2}$
+@ 7.B25 | 2
+Q: $\lim_{x\to1}\dfrac{x^x-1}{x-1}$
+A: $1$
+H: nombre dérivé de $x^x$ en $1$
+@ 7.B26 | 3
+Q: $\lim_{x\to0}\dfrac{(1+x)^{1/x}-e+\frac{ex}{2}}{x^2}$
+A: $\dfrac{11e}{24}$
+@ 7.B27 | 3
+Q: $\lim_{x\to0}\left(\dfrac{a^x+b^x}{2}\right)^{1/x}$, $a,b>0$
+A: $\sqrt{ab}$
+P: a=2, b=5
+@ 7.B28 | 1
+Q: $\lim_{x\to+\infty}\left(\dfrac{x+1}{x-1}\right)^x$
+A: $e^2$
+@ 7.B29 | 1
+Q: $\lim_{x\to+\infty}x\sin\dfrac{1}{x}$
+A: $1$
+@ 7.B30 | 1
+Q: $\lim_{x\to+\infty}x\left(\ln(x+1)-\ln x\right)$
+A: $1$
+@ 7.B31 | 1
+Q: $\lim_{x\to+\infty}x^2\left(1-\cos\dfrac{1}{x}\right)$
+A: $\dfrac{1}{2}$
+@ 7.B32 | 1
+Q: $\lim_{x\to+\infty}\left(\sqrt{x+\sqrt{x}}-\sqrt{x}\right)$
+A: $\dfrac{1}{2}$
+@ 7.B33 | 2
+Q: $\lim_{x\to+\infty}\left(\sqrt[3]{x^3+3x^2}-\sqrt{x^2-2x}\right)$
+A: $2$
+@ 7.B34 | 2
+Q: $\lim_{x\to+\infty}\left(x-\ln(\ch x)\right)$
+A: $\ln 2$
+@ 7.B35 | 3
+Q: $\lim_{x\to+\infty}\left(\dfrac{\ln(x+1)}{\ln x}\right)^{x\ln x}$
+A: $e$
+## Limites de suites
+@ 7.B36 | 1
+Q: $\lim_{n\to+\infty}n\left(\sqrt[n]{2}-1\right)$
+A: $\ln 2$
+@ 7.B37 | 1
+Q: $\lim_{n\to+\infty}\sqrt[n]{2^n+3^n}$
+A: $3$
+@ 7.B38 | 1
+Q: $\lim_{n\to+\infty}\left(\dfrac{n+2}{n-1}\right)^n$
+A: $e^3$
+@ 7.B39 | 1
+Q: $\lim_{n\to+\infty}\sqrt{n}\left(\sqrt{n+1}-\sqrt{n}\right)$
+A: $\dfrac{1}{2}$
+@ 7.B40 | 1
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{k}{n^2}$
+A: $\dfrac{1}{2}$
+@ 7.B41 | 1
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{1}{k(k+1)}$
+A: $1$
+H: télescopage
+@ 7.B42 | 2
+Q: $\lim_{n\to+\infty}\prod_{k=2}^{n}\left(1-\dfrac{1}{k^2}\right)$
+A: $\dfrac{1}{2}$
+H: télescopage
+@ 7.B43 | 2
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{1}{\sqrt{n^2+k^2}}$
+A: $\ln\left(1+\sqrt{2}\right)$
+H: somme de Riemann
+@ 7.B44 | 2
+Q: $\lim_{n\to+\infty}\sum_{k=1}^{n}\dfrac{k^2}{n^3+k^3}$
+A: $\dfrac{\ln 2}{3}$
+H: somme de Riemann
+@ 7.B45 | 2
+Q: $\lim_{n\to+\infty}\dfrac{1}{n\sqrt{n}}\sum_{k=1}^{n}\sqrt{k}$
+A: $\dfrac{2}{3}$
+@ 7.B46 | 2
+Q: $\lim_{n\to+\infty}\dfrac{1}{n}\sum_{k=1}^{n}\cos^2\dfrac{k\pi}{n}$
+A: $\dfrac{1}{2}$
+@ 7.B47 | 3
+Q: $\lim_{n\to+\infty}n^2\left(\sqrt[n]{a}-\sqrt[n+1]{a}\right)$, $a>0$
+A: $\ln a$
+P: a=3
+@ 7.B48 | 3
+Q: $\lim_{n\to+\infty}\left(\dfrac{(2n)!}{n!\,n^n}\right)^{1/n}$
+A: $\dfrac{4}{e}$
+H: $\ln$ puis somme de Riemann
+@ 7.B49 | 3
+Q: $\lim_{n\to+\infty}n\sin\left(2\pi\sqrt{n^2+1}\right)$
+A: $\pi$
+H: $\sqrt{n^2+1}=n+\frac{1}{2n}+o\left(\frac{1}{n}\right)$
+M: num

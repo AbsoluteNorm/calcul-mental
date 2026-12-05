@@ -1,0 +1,130 @@
+# 15 | Changement de variable
+@ 15.B1 | 1
+Q: $\int_0^3 \frac{x}{\sqrt{x+1}}\,\dd x$
+A: $\dfrac{8}{3}$
+H: $u=x+1$
+@ 15.B2 | 1
+Q: $\int_0^1 \frac{1}{\sqrt{x}\,(1+x)}\,\dd x$
+A: $\dfrac{\pi}{2}$
+H: $u=\sqrt{x}$
+@ 15.B3 | 1
+Q: $\int_0^1 \frac{x^2}{1+x^6}\,\dd x$
+A: $\dfrac{\pi}{12}$
+H: $u=x^3$
+@ 15.B4 | 1
+Q: $\int_0^1 \frac{x}{\sqrt{1-x^4}}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $u=x^2$
+@ 15.B5 | 1
+Q: $\int_0^{\ln 2} \frac{e^x}{1+e^{2x}}\,\dd x$
+A: $\arctan 2-\dfrac{\pi}{4}$
+H: $u=e^x$
+@ 15.B6 | 1
+Q: $\int_0^1 \frac{e^{\arctan x}}{1+x^2}\,\dd x$
+A: $e^{\pi/4}-1$
+@ 15.B7 | 1
+Q: $\int_0^{\pi/2} e^{\sin x}\cos x\,\dd x$
+A: $e-1$
+@ 15.B8 | 2
+Q: $\int_0^{\pi/2} \frac{\cos x}{4-\sin^2 x}\,\dd x$
+A: $\dfrac{\ln 3}{4}$
+H: $u=\sin x$
+@ 15.B9 | 2
+Q: $\int_0^1 x^3\sqrt{1+x^2}\,\dd x$
+A: $\dfrac{2+2\sqrt{2}}{15}$
+H: $u=1+x^2$
+@ 15.B10 | 2
+Q: $\int_1^{\sqrt{e}} \frac{1}{x\sqrt{1-\ln^2 x}}\,\dd x$
+A: $\dfrac{\pi}{6}$
+H: $u=\ln x$
+@ 15.B11 | 2
+Q: $\int_0^{\ln 2} \frac{1}{1+e^x}\,\dd x$
+A: $\ln\dfrac{4}{3}$
+H: $u=e^x$
+@ 15.B12 | 2
+Q: $\int_0^{+\infty} \frac{1}{\ch x}\,\dd x$
+A: $\dfrac{\pi}{2}$
+H: $u=e^x$
+@ 15.B13 | 2
+Q: $\int_0^{\pi^2/4} \cos\sqrt{x}\,\dd x$
+A: $\pi-2$
+H: $u=\sqrt{x}$
+@ 15.B14 | 2
+Q: $\int_0^1 \frac{\ln x}{\sqrt{x}}\,\dd x$
+A: $-4$
+H: $u=\sqrt{x}$
+@ 15.B15 | 2
+Q: $\int_0^1 \sqrt{\frac{1-x}{1+x}}\,\dd x$
+A: $\dfrac{\pi}{2}-1$
+H: $x=\cos t$
+@ 15.B16 | 2
+Q: $\int_0^1 x^2\sqrt{1-x^2}\,\dd x$
+A: $\dfrac{\pi}{16}$
+H: $x=\sin t$
+@ 15.B17 | 2
+Q: $\int_0^1 \frac{x^2}{\sqrt{1-x^2}}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $x=\sin t$
+@ 15.B18 | 2
+Q: $\int_0^1 \frac{1}{(1+x^2)^{3/2}}\,\dd x$
+A: $\dfrac{1}{\sqrt{2}}$
+H: $x=\tan t$
+@ 15.B19 | 2
+Q: $\int_0^1 \frac{1}{(1+x^2)^2}\,\dd x$
+A: $\dfrac{\pi}{8}+\dfrac{1}{4}$
+H: $x=\tan t$
+@ 15.B20 | 2
+Q: $\int_0^1 \sqrt{x(1-x)}\,\dd x$
+A: $\dfrac{\pi}{8}$
+H: demi-disque de rayon $\frac{1}{2}$
+@ 15.B21 | 2
+Q: $\int_0^{\pi/4} \frac{1}{\cos^4 x}\,\dd x$
+A: $\dfrac{4}{3}$
+H: $u=\tan x$
+@ 15.B22 | 2
+Q: $\int_0^{\pi/4} \tan^4 x\,\dd x$
+A: $\dfrac{\pi}{4}-\dfrac{2}{3}$
+H: $u=\tan x$
+@ 15.B23 | 2
+Q: $\int_0^{\pi/3} \frac{1}{\cos x}\,\dd x$
+A: $\ln\left(2+\sqrt{3}\right)$
+@ 15.B24 | 2
+Q: $\int_{\pi/3}^{\pi/2} \frac{1}{\sin x}\,\dd x$
+A: $\dfrac{\ln 3}{2}$
+H: $t=\tan\frac{x}{2}$
+@ 15.B25 | 2
+Q: $\int_0^{\pi/2} \frac{1}{1+\tan x}\,\dd x$
+A: $\dfrac{\pi}{4}$
+H: $x\mapsto\frac{\pi}{2}-x$
+@ 15.B26 | 2
+Q: $\int_1^2 \frac{1}{x\sqrt{x^2-1}}\,\dd x$
+A: $\dfrac{\pi}{3}$
+H: $x=\frac{1}{t}$
+@ 15.B27 | 2
+Q: $\int_0^{+\infty} \frac{1}{(1+x)\sqrt{x}}\,\dd x$
+A: $\pi$
+H: $u=\sqrt{x}$
+@ 15.B28 | 2
+Q: $\int_0^{+\infty} \frac{\ln x}{1+x^2}\,\dd x$
+A: $0$
+H: $x=\frac{1}{t}$
+@ 15.B29 | 3
+Q: $\int_0^{\pi/2} \frac{1}{2+\sin x}\,\dd x$
+A: $\dfrac{\pi}{3\sqrt{3}}$
+H: $t=\tan\frac{x}{2}$
+@ 15.B30 | 3
+Q: $\int_0^1 \frac{1}{\sqrt{x}+\sqrt[3]{x}}\,\dd x$
+A: $5-6\ln 2$
+H: $x=u^6$
+@ 15.B31 | 3
+Q: $\int_1^{+\infty} \frac{1}{x^2\sqrt{1+x^2}}\,\dd x$
+A: $\sqrt{2}-1$
+H: $x=\frac{1}{t}$
+@ 15.B32 | 3
+Q: $\int_0^{+\infty} \frac{x^2}{1+x^4}\,\dd x$
+A: $\dfrac{\pi}{2\sqrt{2}}$
+H: $x=\frac{1}{t}$ ramène à $\int_0^{+\infty}\frac{\dd x}{1+x^4}$
+@ 15.B33 | 3
+Q: $\int_0^{\pi} \frac{x}{1+\sin x}\,\dd x$
+A: $\pi$
+H: $x=\pi-t$

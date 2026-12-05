@@ -1,0 +1,105 @@
+# 16 | Intégrales : autres techniques
+@ 16.B1 | 1
+Q: $\int_0^{\pi/2} \cos^4 x\,\dd x$
+A: $\dfrac{3\pi}{16}$
+@ 16.B2 | 1
+Q: $\int_0^{\pi} \sin^2 x\cos^2 x\,\dd x$
+A: $\dfrac{\pi}{8}$
+@ 16.B3 | 1
+Q: $\int_0^{\pi/2} \sin 3x\cos x\,\dd x$
+A: $\dfrac{1}{2}$
+@ 16.B4 | 1
+Q: $\int_0^{\pi/4} \cos x\cos 3x\,\dd x$
+A: $\dfrac{1}{4}$
+@ 16.B5 | 2
+Q: $\int_0^{\pi} \sin^6 x\,\dd x$
+A: $\dfrac{5\pi}{16}$
+@ 16.B6 | 2
+Q: $\int_0^{\pi/2} \sin^4 x\cos^2 x\,\dd x$
+A: $\dfrac{\pi}{32}$
+@ 16.B7 | 2
+Q: $\int_0^{\pi} \cos^2 x\cos 2x\,\dd x$
+A: $\dfrac{\pi}{4}$
+@ 16.B8 | 2
+Q: $\int_0^{\pi/2} \sin^2 x\cos 2x\,\dd x$
+A: $-\dfrac{\pi}{8}$
+@ 16.B9 | 1
+Q: $\int_0^1 \frac{x}{x^2+3x+2}\,\dd x$
+A: $\ln\dfrac{9}{8}$
+@ 16.B10 | 1
+Q: $\int_2^3 \frac{1}{x^2-x}\,\dd x$
+A: $\ln\dfrac{4}{3}$
+@ 16.B11 | 1
+Q: $\int_0^1 \frac{x^3}{x+1}\,\dd x$
+A: $\dfrac{5}{6}-\ln 2$
+@ 16.B12 | 1
+Q: $\int_0^1 \frac{x^2}{1+x^2}\,\dd x$
+A: $1-\dfrac{\pi}{4}$
+@ 16.B13 | 1
+Q: $\int_0^{+\infty} \frac{1}{(x+1)(x+2)}\,\dd x$
+A: $\ln 2$
+@ 16.B14 | 1
+Q: $\int_0^{+\infty} \frac{x}{(1+x^2)^2}\,\dd x$
+A: $\dfrac{1}{2}$
+@ 16.B15 | 2
+Q: $\int_0^1 \frac{x^4}{1+x^2}\,\dd x$
+A: $\dfrac{\pi}{4}-\dfrac{2}{3}$
+@ 16.B16 | 2
+Q: $\int_0^1 \frac{1}{(x+1)(x^2+1)}\,\dd x$
+A: $\dfrac{\ln 2}{4}+\dfrac{\pi}{8}$
+@ 16.B17 | 2
+Q: $\int_1^2 \frac{1}{x(x^2+1)}\,\dd x$
+A: $\dfrac{1}{2}\ln\dfrac{8}{5}$
+@ 16.B18 | 2
+Q: $\int_0^1 \frac{1}{(x+1)(x+2)^2}\,\dd x$
+A: $\ln\dfrac{4}{3}-\dfrac{1}{6}$
+@ 16.B19 | 2
+Q: $\int_0^1 \frac{x}{x^2+x+1}\,\dd x$
+A: $\dfrac{\ln 3}{2}-\dfrac{\pi}{6\sqrt{3}}$
+@ 16.B20 | 2
+Q: $\int_0^{+\infty} \frac{1}{(1+x^2)(4+x^2)}\,\dd x$
+A: $\dfrac{\pi}{12}$
+@ 16.B21 | 3
+Q: $\int_0^{+\infty} \frac{1}{1+x^3}\,\dd x$
+A: $\dfrac{2\pi}{3\sqrt{3}}$
+@ 16.B22 | 2
+Q: $\int_0^{\pi/2} \frac{1}{1+\cos x+\sin x}\,\dd x$
+A: $\ln 2$
+H: $t=\tan\frac{x}{2}$
+@ 16.B23 | 2
+Q: $\int_0^{\pi} \frac{1}{5+4\cos x}\,\dd x$
+A: $\dfrac{\pi}{3}$
+H: $t=\tan\frac{x}{2}$
+@ 16.B24 | 3
+Q: $\int_0^{\pi/2} \frac{1}{1+\sin^2 x}\,\dd x$
+A: $\dfrac{\pi}{2\sqrt{2}}$
+H: $t=\tan x$
+@ 16.B25 | 2
+Q: $\int_0^{+\infty} e^{-3x}\sin 4x\,\dd x$
+A: $\dfrac{4}{25}$
+@ 16.B26 | 3
+Q: $\int_0^{+\infty} xe^{-x}\sin x\,\dd x$
+A: $\dfrac{1}{2}$
+H: partie imaginaire de $\int_0^{+\infty}xe^{-(1-i)x}\,\dd x$
+@ 16.B27 | 3
+Q: $\int_0^{+\infty} \frac{e^{-ax}-e^{-bx}}{x}\,\dd x$, $0<a<b$
+A: $\ln\dfrac{b}{a}$
+H: dériver par rapport à $b$
+P: a=2, b=5
+@ 16.B28 | 3
+Q: $\int_0^{+\infty} \frac{\arctan(ax)-\arctan x}{x}\,\dd x$, $a>0$
+A: $\dfrac{\pi}{2}\ln a$
+H: dériver par rapport à $a$
+P: a=3
+@ 16.B29 | 2
+Q: $\lim_{x\to 0}\frac{1}{x}\int_x^{2x} \frac{\sin t}{t}\,\dd t$
+A: $1$
+V: limit(integrate(sin(t)/t,(t,x,2*x))/x,x,0)
+@ 16.B30 | 2
+Q: $\lim_{x\to+\infty}\int_x^{2x} \frac{\dd t}{\sqrt{1+t^2}}$
+A: $\ln 2$
+V: limit(integrate(1/sqrt(1+t**2),(t,x,2*x)),x,oo)
+@ 16.B31 | 2
+Q: $\lim_{x\to 0^+}\int_x^{2x} \frac{e^t}{t}\,\dd t$
+A: $\ln 2$
+V: limit(integrate(exp(t)/t,(t,x,2*x)),x,0,'+')

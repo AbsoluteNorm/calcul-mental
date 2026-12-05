@@ -1,6 +1,7 @@
 import * as store from './store.js';
 import { S, pref, setPref, sync } from './store.js';
 import * as ST from './stats.js';
+import { GENERATORS } from './gen.js';
 
 {
 const $ = (s, r = document) => r.querySelector(s);
@@ -22,13 +23,17 @@ const GROUPS = [
 const MODES = {
   reco: { name: 'Recommandée', ico: 'i-wave', h: 262, text: 'Révisions dues, erreurs récentes et nouveaux calculs, dosés pour toi.' },
   random: { name: 'Aléatoire', ico: 'i-play', h: 40, text: 'Tirage au hasard dans les chapitres et niveaux choisis.' },
+  gen: { name: 'Infini', ico: 'i-inf', h: 158, text: 'Des nombres nouveaux à chaque tirage. Les types de calcul que tu maîtrises le moins reviennent plus souvent.' },
   sprint: { name: 'Sprint chrono', ico: 'i-clock', h: 18, text: 'Le plus de calculs possible en un temps limité.' },
   book: { name: 'Dans l’ordre', ico: 'i-book', h: 198, text: 'Parcours du livre, chapitre après chapitre.' },
   review: { name: 'Révision des erreurs', ico: 'i-redo', h: 350, text: 'Seulement les calculs ratés ou fragiles, les plus urgents d’abord.' },
   fav: { name: 'Favoris', ico: 'i-heart', h: 328, text: 'Les calculs que tu as marqués d’un cœur.' },
 };
 const LABEL = { ...Object.fromEntries(Object.entries(MODES).map(([k, v]) => [k, v.name])), single: 'Calcul isolé', retry: 'Reprise des erreurs', prop: 'Proposition' };
-const DEF_CFG = { mode: 'reco', inc: [], exc: [], subs: [], lv: [1, 2, 3], st: 'all', n: 15, dur: 5 };
+// where a calculation comes from: the book, bonus ones written in its style, or a generated family
+const SRC = { book: 'Livre', bonus: 'Bonus', gen: 'Générés' };
+const SRC_KEYS = Object.keys(SRC);
+const defCfg = () => ({ mode: 'reco', inc: [], exc: [], subs: [], lv: [1, 2, 3], src: SRC_KEYS.slice(), st: 'all', n: 15, dur: 5 });
 const DEF_TARGETS = { 1: 45, 2: 90, 3: 150 };
 
 let DATA, ITEMS = [], BYID = new Map(), CH = {};
@@ -77,6 +82,7 @@ function rich(s) {
   }
   parts.push([math, buf]);
   h = parts.map(([m, t]) => (m ? tex(t) : esc(t))).join('');
+  if (rcache.size > 4000) rcache.clear();   // generated statements are new strings at every draw
   rcache.set(s, h);
   return h;
 }
@@ -100,6 +106,15 @@ const isFav = id => !!pref('f:' + id, false);
 const progOff = () => pref('progOff', []);
 const progItems = () => { const off = progOff(); return ITEMS.filter(it => !off.includes(it.c)); };
 const subKey = it => it.c + '|' + (it.s || '');
+const srcOf = it => (it.g ? 'gen' : it.b ? 'bonus' : 'book');
+// A generated family has one id and one line of statistics, and new numbers at every draw.
+const SAMPLE = new Map();    // the example shown outside sessions
+const draw = it => { const r = it.make(); return { q: r.q, a: r.a, h: r.h }; };
+const sample = (it, again = false) => { if (again || !SAMPLE.has(it.id)) SAMPLE.set(it.id, draw(it)); return SAMPLE.get(it.id); };
+const face = (it, inst) => (it.g ? inst || sample(it) : it);   // statement, answer and hint to display
+const lineOf = it => (it.g ? it.t : it.q);                      // one line in a list
+const consigneOf = it => it.k ?? CH[it.c].consigne;
+const srcTag = it => (it.g ? `<span class="tag">${ic('i-inf')}généré</span>` : it.b ? '<span class="tag">bonus</span>' : '');
 
 // ---------- sheet / dialogs ----------
 function openSheet(html, cls = '') {
@@ -121,22 +136,26 @@ function confirmDlg({ title, text, ok = 'Confirmer', cancel = 'Annuler', danger 
 }
 
 // ---------- item detail ----------
-function openItem(id) {
+function openItem(id, inst) {
   const it = BYID.get(id); if (!it) return;
+  if (it.g && inst) SAMPLE.set(id, inst);
+  const v = face(it), k = consigneOf(it);
   const ch = CH[it.c], o = stats().st.get(id), fav = isFav(id);
   const st = ST.STATUS[o?.status || 'new'];
   const hist = o ? o.h.slice(-14).map(a => `<i class="${ST.GRADE[a.g].cls}" title="${ST.GRADE[a.g].label}, ${shortFmt.format(a.t)}">${clock(a.d)}</i>`).join('') : '';
   openSheet(`<div class="qcard ch" ${hueStyle(it.c)}>
-    <div class="qband"><div class="t"><i>${it.id}</i><span>${esc(ch.title)}${it.s ? ' · <span class="sub">' + rich(it.s) + '</span>' : ''}</span></div>
+    <div class="qband"><div class="t"><i>${it.id}</i><span>${esc(ch.title)}${it.s ? ' · <span class="sub">' + rich(it.s) + '</span>' : ''}${srcTag(it)}</span></div>
       <div class="row">${stars(it.l)}<button class="btn icon ghost" style="color:#fff" data-act="close" aria-label="Fermer">${ic('i-x')}</button></div></div>
     <div class="qbody">
-      ${ch.consigne ? `<p class="consigne">${rich(ch.consigne)}</p>` : ''}
-      <div class="math">${rich(it.q)}</div>
+      ${it.g ? `<p class="fam-note"><b>${rich(it.t)}</b><span>Un exemple parmi une infinité : les nombres changent à chaque tirage, la réponse est calculée par l’app.</span></p>` : ''}
+      ${k ? `<p class="consigne">${rich(k)}</p>` : ''}
+      <div class="math">${rich(v.q)}</div>
       <div id="detAns"><button class="btn block reveal-btn" data-act="det-reveal">Afficher la réponse</button></div>
       <div class="spread"><span class="pill"><span class="dot" style="background:var(--st-${st.cls})"></span>${st.label}</span>
-        <span class="small muted">${o ? `${plural(o.n, 'essai', 'essais')} · ${pct(o.g[2] / o.n)} réussis · moyenne ${fmt(o.avg)}${o.best ? ' · record ' + fmt(o.best) : ''}` : 'Jamais travaillé'}</span></div>
+        <span class="small muted">${o ? `${plural(o.n, 'essai', 'essais')} · ${pct(o.g[2] / o.n)} réussis · moyenne ${fmt(o.avg)}${o.best ? ' · record ' + fmt(o.best) : ''}` : it.g ? 'Jamais travaillée' : 'Jamais travaillé'}</span></div>
       ${hist ? `<div class="histline" aria-label="Derniers essais">${hist}</div>` : ''}
-      <div class="row"><button class="btn primary" data-act="practice" data-id="${id}">${ic('i-play')}S'entraîner sur ce calcul</button>
+      <div class="row"><button class="btn primary" data-act="practice" data-id="${id}">${ic('i-play')}${it.g ? '5 tirages de cette famille' : 'S’entraîner sur ce calcul'}</button>
+        ${it.g ? `<button class="btn" data-act="det-again" data-id="${id}">${ic('i-redo')}Autre exemple</button>` : ''}
         <button class="btn" data-act="fav" data-id="${id}" aria-pressed="${fav}">${ic(fav ? 'i-heart-f' : 'i-heart', fav ? 'fav-on' : '')}${fav ? 'Favori' : 'Ajouter aux favoris'}</button></div>
     </div></div>`, 'qcard');
 }
@@ -151,7 +170,9 @@ function cfgStatus(cfg) { return cfg.mode === 'review' ? 'review' : cfg.mode ===
 function poolFor(cfg, base = ITEMS) {
   const C = stats(), t = now(), stf = cfgStatus(cfg);
   const subCh = new Set(cfg.subs.map(s => +s.split('|')[0]));
+  const src = cfg.mode === 'gen' ? ['gen'] : cfg.src?.length ? cfg.src : SRC_KEYS;
   return base.filter(it => {
+    if (!src.includes(srcOf(it))) return false;
     if (cfg.inc.length && !cfg.inc.includes(it.c)) return false;
     if (cfg.exc.includes(it.c)) return false;
     if (subCh.has(it.c) && !cfg.subs.includes(subKey(it))) return false;
@@ -175,6 +196,21 @@ function buildQueue(cfg) {
     case 'reco': return ST.recommend(C, pool, n).items.map(it => it.id);
     case 'book': return pool.slice(0, n).map(it => it.id);
     case 'sprint': return ST.shuffle(pool.slice()).map(it => it.id);
+    case 'gen': {
+      // draws with replacement: weaker families more often, never the same twice in a row,
+      // and a family already drawn gives way to the others
+      if (!cfg.n || !pool.length) return ST.shuffle(pool.slice()).map(it => it.id);
+      const W = { ko: 5, weak: 4, new: 3, ok: 2, master: 1 };
+      const w = pool.map(it => W[ST.statusOf(C, it.id)]), out = [];
+      while (out.length < cfg.n) {
+        const ws = w.map((x, j) => (pool.length > 1 && pool[j].id === out[out.length - 1] ? 0 : x));
+        let r = Math.random() * ws.reduce((a, b) => a + b, 0), j = 0;
+        while (j < ws.length - 1 && (r -= ws[j]) >= 0) j++;
+        if (!ws[j]) j = ws.findIndex(x => x > 0);
+        out.push(pool[j].id); w[j] /= 2;
+      }
+      return out;
+    }
     case 'review': {
       const t = now();
       return ST.shuffle(pool.slice().sort((a, b) => ST.reviewScore(C.st.get(b.id), t) - ST.reviewScore(C.st.get(a.id), t)).slice(0, n)).map(it => it.id);
@@ -216,7 +252,8 @@ function nextQ() {
     if (X.sprint && X.pool?.length) X.ids = X.ids.concat(ST.shuffle(X.pool.slice()));
     else return finish();
   }
-  X.q = { id: X.ids[X.i], acc: 0, since: now(), revealed: false, d: 0 };
+  const it = BYID.get(X.ids[X.i]);
+  X.q = { id: it.id, acc: 0, since: now(), revealed: false, d: 0, inst: it.g ? draw(it) : null };
   renderQ(true);
 }
 function reveal() {
@@ -225,7 +262,7 @@ function reveal() {
   renderQ(false);
 }
 function hint() {
-  if (!X?.q || X.q.revealed || X.q.hint || X.paused || !BYID.get(X.q.id).h) return;
+  if (!X?.q || X.q.revealed || X.q.hint || X.paused || !face(BYID.get(X.q.id), X.q.inst).h) return;
   X.q.hint = true;
   renderQ(false);
 }
@@ -236,7 +273,7 @@ function grade(g) {
   const a = { i: it.id, t: now(), d: Math.round(X.q.d / 100) * 100, g };
   const record = g === 2 && o?.best && a.d < o.best;
   X.rec.a.push(a); X.rec.t1 = a.t;
-  X.results.push({ id: it.id, d: a.d, g });
+  X.results.push({ id: it.id, d: a.d, g, inst: X.q.inst });
   store.saveSession({ ...X.rec, a: X.rec.a.slice() });
   if (record) toast('Nouveau record sur ' + it.id + ' : ' + fmt(a.d));
   X.i++;
@@ -313,21 +350,22 @@ function sessionTop() {
 function renderQ(fresh) {
   const box = $('#session');
   const it = BYID.get(X.q.id), ch = CH[it.c], o = stats().st.get(it.id), q = X.q;
+  const v = face(it, q.inst), k = consigneOf(it);
   const tgt = targetMs(it);
   const speed = q.revealed ? (q.d <= tgt ? ` · ${fmt(q.d)}, dans l'objectif` : ` · ${fmt(q.d)} (objectif ${fmt(tgt)})`) : '';
   const fav = isFav(it.id);
-  const meta = o ? `Déjà vu <b>${o.n}</b> fois · dernier essai : <b>${ST.GRADE[o.lastG].label.toLowerCase()}</b>${o.best ? ` · record <b>${fmt(o.best)}</b>` : ''}` : '<b>Nouveau calcul</b>';
+  const meta = o ? `${it.g ? 'Type de calcul déjà travaillé' : 'Déjà vu'} <b>${o.n}</b> fois · dernier essai : <b>${ST.GRADE[o.lastG].label.toLowerCase()}</b>${o.best ? ` · record <b>${fmt(o.best)}</b>` : ''}` : `<b>${it.g ? 'Nouveau type de calcul' : 'Nouveau calcul'}</b>`;
   const prevScratch = box.querySelector('canvas');
   box.innerHTML = `${sessionTop()}
   <div class="s-main">
     <article class="qcard ch ${fresh ? 'enter' : ''}" ${hueStyle(it.c)}>
-      <div class="qband"><div class="t"><i>${it.id}</i><span>${esc(ch.title)}${it.s ? ' · <span class="sub">' + rich(it.s) + '</span>' : ''}</span></div>${stars(it.l)}</div>
+      <div class="qband"><div class="t"><i>${it.id}</i><span>${esc(ch.title)}${it.s ? ' · <span class="sub">' + rich(it.s) + '</span>' : ''}${srcTag(it)}</span></div>${stars(it.l)}</div>
       <div class="qbody">
-        ${ch.consigne ? `<p class="consigne">${rich(ch.consigne)}</p>` : ''}
-        <div class="math">${rich(it.q)}</div>
-        ${it.h && q.hint ? hintHTML(it, 'Coup de pouce') : ''}
-        ${it.h && !q.hint && !q.revealed ? `<button class="btn ghost hint-btn" data-act="s-hint">${ic('i-bulb')}Coup de pouce <span class="kbd">I</span></button>` : ''}
-        ${q.revealed ? answerHTML(it, speed, !q.hint) : ''}
+        ${k ? `<p class="consigne">${rich(k)}</p>` : ''}
+        <div class="math">${rich(v.q)}</div>
+        ${v.h && q.hint ? hintHTML(v, 'Coup de pouce') : ''}
+        ${v.h && !q.hint && !q.revealed ? `<button class="btn ghost hint-btn" data-act="s-hint">${ic('i-bulb')}Coup de pouce <span class="kbd">I</span></button>` : ''}
+        ${q.revealed ? answerHTML(v, speed, !q.hint) : ''}
       </div>
     </article>
     ${X.scratch ? `<div class="scratch"><span class="ph">Une ligne de notes, au plus (stylet ou doigt)</span><canvas></canvas><button class="btn ghost clr" data-act="s-clear">Effacer</button></div>` : ''}
@@ -412,8 +450,8 @@ function finish() {
     <div class="section-h"><h2>Détail</h2><p>${fast ? `Plus rapide : ${fast.id} en ${fmt(fast.d)}` : ''}</p></div>
     <div class="reslist">${res.map(r => {
       const it = BYID.get(r.id), o = C.st.get(r.id), slow = r.d > targetMs(it);
-      return `<button class="res" data-act="item" data-id="${r.id}"><i style="background:var(--${['ko', 'mid', 'ok'][r.g]})"></i>
-        <div class="q"><span class="id">${r.id} · ${esc(CH[it.c].title)}</span><div class="mini">${rich(it.q)}</div></div>
+      return `<button class="res" data-act="item" data-id="${r.id}" ${r.inst ? `data-k="${X.results.indexOf(r)}"` : ''}><i style="background:var(--${['ko', 'mid', 'ok'][r.g]})"></i>
+        <div class="q"><span class="id">${r.id} · ${esc(CH[it.c].title)}</span><div class="mini">${rich(face(it, r.inst).q)}</div></div>
         <span class="tm">${fmt(r.d)}<small style="color:var(--${slow ? 'ko' : 'ink-3'})">${slow ? 'au-delà de l’objectif' : ST.GRADE[r.g].label}</small>${o?.n > 1 ? `<small>moy. ${fmt(o.avg)}</small>` : ''}</span></button>`;
     }).join('')}</div>
   </div>`;
@@ -438,7 +476,7 @@ function proposals() {
   const C = stats(), t = now(), prog = progItems(), off = progOff();
   const out = [];
   const due = prog.filter(it => ST.isDue(C, it.id, t));
-  if (due.length) out.push({ ico: 'i-redo', h: 350, title: `${plural(due.length, 'calcul', 'calculs')} à réviser`, text: 'Leur date de révision est arrivée. Les ratés passent en premier.', prop: { ...DEF_CFG, mode: 'random', st: 'due', exc: off, n: Math.min(20, due.length) } });
+  if (due.length) out.push({ ico: 'i-redo', h: 350, title: `${plural(due.length, 'calcul', 'calculs')} à réviser`, text: 'Leur date de révision est arrivée. Les ratés passent en premier.', prop: { ...defCfg(), mode: 'random', st: 'due', exc: off, n: Math.min(20, due.length) } });
   const chs = DATA.chapters.filter(c => !off.includes(c.n));
   const chAgg = chs.map(c => {
     const list = C.att.filter(a => BYID.get(a.i)?.c === c.n && a.t > t - 60 * ST.DAY);
@@ -449,20 +487,22 @@ function proposals() {
     return { c, A, seen, total: items.length, slow: tg };
   });
   const weak = chAgg.filter(x => x.A.n >= 6 && x.A.rate < .75).sort((a, b) => a.A.rate - b.A.rate)[0];
-  if (weak) out.push({ ico: 'i-wave', h: HUES[weak.c.n], title: `Point faible : ${weak.c.title}`, text: `${pct(weak.A.rate)} de réussite sur tes ${weak.A.n} derniers essais. Une session ciblée ?`, prop: { ...DEF_CFG, mode: 'reco', inc: [weak.c.n], n: 12 } });
+  if (weak) out.push({ ico: 'i-wave', h: HUES[weak.c.n], title: `Point faible : ${weak.c.title}`, text: `${pct(weak.A.rate)} de réussite sur tes ${weak.A.n} derniers essais. Une session ciblée ?`, prop: { ...defCfg(), mode: 'reco', inc: [weak.c.n], n: 12 } });
   const slow = chAgg.filter(x => x.A.n >= 6 && x.slow > 1.15 && x !== weak).sort((a, b) => b.slow - a.slow)[0];
-  if (slow) out.push({ ico: 'i-clock', h: HUES[slow.c.n], title: `Gagner en vitesse : ${slow.c.title}`, text: `Tu mets en moyenne ${Math.round(slow.slow * 100)} % du temps cible. Sprint de 5 minutes sur ce chapitre.`, prop: { ...DEF_CFG, mode: 'sprint', inc: [slow.c.n], st: 'seen', dur: 5 } });
+  if (slow) out.push({ ico: 'i-clock', h: HUES[slow.c.n], title: `Gagner en vitesse : ${slow.c.title}`, text: `Tu mets en moyenne ${Math.round(slow.slow * 100)} % du temps cible. Sprint de 5 minutes sur ce chapitre.`, prop: { ...defCfg(), mode: 'sprint', inc: [slow.c.n], st: 'seen', dur: 5 } });
   const fresh = chAgg.filter(x => x.seen === 0).sort((a, b) => a.c.n - b.c.n)[0];
-  if (fresh) out.push({ ico: 'i-book', h: HUES[fresh.c.n], title: `À découvrir : ${fresh.c.title}`, text: `${fresh.total} calculs jamais travaillés. On commence par les ★.`, prop: { ...DEF_CFG, mode: 'book', inc: [fresh.c.n], st: 'new', lv: [1], n: 10 } });
+  if (fresh) out.push({ ico: 'i-book', h: HUES[fresh.c.n], title: `À découvrir : ${fresh.c.title}`, text: `${fresh.total} calculs jamais travaillés. On commence par les ★.`, prop: { ...defCfg(), mode: 'book', inc: [fresh.c.n], st: 'new', lv: [1], n: 10 } });
+  if (chs.length) out.splice(Math.min(2, out.length), 0, { ico: 'i-inf', h: 158, title: 'Calculs à l’infini', text: `${NFAM} types de calcul aux nombres tirés au hasard : jamais deux fois le même énoncé.`, prop: { ...defCfg(), mode: 'gen', exc: off, n: 15 } });
   const l2 = ST.agg(C.att.filter(a => BYID.get(a.i)?.l === 2));
-  if (l2.n >= 15 && l2.rate >= .7) out.push({ ico: 'i-star', h: 18, title: 'Défi ★★★', text: `${pct(l2.rate)} de réussite en ★★ : place aux calculs très difficiles.`, prop: { ...DEF_CFG, mode: 'random', lv: [3], exc: off, n: 8 } });
+  if (l2.n >= 15 && l2.rate >= .7) out.push({ ico: 'i-star', h: 18, title: 'Défi ★★★', text: `${pct(l2.rate)} de réussite en ★★ : place aux calculs très difficiles.`, prop: { ...defCfg(), mode: 'random', lv: [3], exc: off, n: 8 } });
   const nFav = prog.filter(it => isFav(it.id)).length;
-  if (nFav) out.push({ ico: 'i-heart', h: 328, title: `Tes favoris (${nFav})`, text: 'Les calculs que tu as mis de côté.', prop: { ...DEF_CFG, mode: 'fav', n: 0 } });
-  if (out.length < 3) out.push({ ico: 'i-clock', h: 40, title: 'Sprint de 3 minutes', text: 'Tout le programme, au hasard. Combien en feras-tu ?', prop: { ...DEF_CFG, mode: 'sprint', exc: off, dur: 3 } });
-  if (out.length < 3) out.push({ ico: 'i-play', h: 198, title: 'Dans l’ordre du livre', text: 'Reprendre le parcours chapitre par chapitre.', prop: { ...DEF_CFG, mode: 'book', exc: off, st: 'new', n: 15 } });
+  if (nFav) out.push({ ico: 'i-heart', h: 328, title: `Tes favoris (${nFav})`, text: 'Les calculs que tu as mis de côté.', prop: { ...defCfg(), mode: 'fav', n: 0 } });
+  if (out.length < 3) out.push({ ico: 'i-clock', h: 40, title: 'Sprint de 3 minutes', text: 'Tout le programme, au hasard. Combien en feras-tu ?', prop: { ...defCfg(), mode: 'sprint', exc: off, dur: 3 } });
+  if (out.length < 3) out.push({ ico: 'i-play', h: 198, title: 'Dans l’ordre du livre', text: 'Reprendre le parcours chapitre par chapitre.', prop: { ...defCfg(), mode: 'book', exc: off, st: 'new', n: 15 } });
   return out.slice(0, 4);
 }
 let PROPS = [], RECO = null;
+let NEX = 0, NBON = 0, NFAM = 0;   // fixed calculations (book and bonus), bonus ones among them, generated families
 
 function viewHome() {
   const C = stats(), t = now(), prog = progItems();
@@ -479,7 +519,7 @@ function viewHome() {
   const first = !C.att.length;
   const standaloneHint = store.canGist() && !matchMedia('(display-mode: standalone)').matches && /iPad|iPhone|Macintosh/.test(navigator.userAgent) && 'ontouchend' in document;
   return `
-  <header class="hello"><div><h1>${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'}</h1><p>${esc(dateFmt.format(t))} · ${first ? '557 calculs t’attendent' : `${nSeen} / ${ITEMS.length} calculs déjà travaillés`}</p></div>
+  <header class="hello"><div><h1>${h < 5 || h >= 18 ? 'Bonsoir' : 'Bonjour'}</h1><p>${esc(dateFmt.format(t))} · ${first ? `${NEX} calculs et ${NFAM} familles générées à l’infini t’attendent` : `${nSeen} / ${ITEMS.length} déjà travaillés`}</p></div>
     <div class="today"><span class="pill fire">${ic('i-flame')}${strk ? plural(strk, 'jour', 'jours') + ' de suite' : 'Lance ta série'}</span>
     <span class="pill">${ic('i-clock')}${fmt(today.ms)} aujourd'hui</span></div></header>
   ${standaloneHint ? `<p class="note" style="margin-bottom:16px">Pour l'installer : bouton <b>Partager</b> de Safari, puis <b>Sur l'écran d'accueil</b>.</p>` : ''}
@@ -507,7 +547,8 @@ function viewHome() {
   <div class="props">${PROPS.map((p, k) => `<button class="prop ch" ${`style="--h:${p.h}"`} data-act="prop" data-k="${k}"><span class="ico">${ic(p.ico)}</span><b>${esc(p.title)}</b><span>${esc(p.text)}</span></button>`).join('')}</div>
   <div class="section-h"><h2>Carte de maîtrise</h2><p>${nMaster} maîtrisés · ${nSeen - nMaster} en cours · touche une case pour ouvrir le calcul</p></div>
   <div class="card raise">${mosaic(C, t)}
-    <div class="legend">${ST.STATUS_ORDER.map(k => `<span><i style="background:var(--st-${k})"></i>${ST.STATUS[k].label}</span>`).join('')}<span><i style="box-shadow:inset 0 0 0 2px var(--ink);background:var(--st-ok)"></i>Révision due</span></div>
+    <div class="legend">${ST.STATUS_ORDER.map(k => `<span><i style="background:var(--st-${k})"></i>${ST.STATUS[k].label}</span>`).join('')}<span><i style="box-shadow:inset 0 0 0 2px var(--ink);background:var(--st-ok)"></i>Révision due</span>
+      <span class="shapes"><i></i>livre<i class="bon"></i>bonus<i class="fam"></i>famille générée</span></div>
   </div>`;
 }
 function backlogNote(r) {
@@ -523,13 +564,13 @@ function mosaic(C, t) {
     <a class="name" href="#catalogue" data-act="open-ch" data-c="${c.n}">${chBadge(c.n)}${esc(c.title)}</a>
     <div class="tiles">${ITEMS.filter(it => it.c === c.n).map(it => {
       const o = C.st.get(it.id); const s = o?.status || 'new';
-      return `<button class="tile ${s}${o && o.due <= t ? ' due' : ''}" data-act="item" data-id="${it.id}" aria-label="${it.id}, ${ST.STATUS[s].label}" title="${it.id} · ${ST.STATUS[s].label}"></button>`;
+      return `<button class="tile ${s}${o && o.due <= t ? ' due' : ''}${it.g ? ' fam' : it.b ? ' bon' : ''}" data-act="item" data-id="${it.id}" aria-label="${it.id}, ${ST.STATUS[s].label}" title="${it.id} · ${ST.STATUS[s].label}"></button>`;
     }).join('')}</div></div>`).join('')}</div>`;
 }
 
 // builder
 function viewTrain() {
-  if (!B) B = { ...DEF_CFG, ...pref('builder', {}) };
+  if (!B) B = { ...defCfg(), ...structuredClone(pref('builder', {})) };
   const C = stats();
   const chChip = c => {
     const st = B.inc.includes(c.n) ? 'inc' : B.exc.includes(c.n) ? 'exc' : '';
@@ -537,7 +578,8 @@ function viewTrain() {
       <span class="sw"></span>${c.n}. ${esc(c.title)}<span class="mark">${st === 'inc' ? '✓' : st === 'exc' ? '✕' : ''}</span></button>`;
   };
   const withSubs = DATA.chapters.filter(c => c.subs.length);
-  const counts = n => B.mode === 'sprint' ? '' : `<div class="seg" role="group" aria-label="Nombre de calculs">${[10, 15, 20, 30, 50, 0].map(v => `<button data-act="b-n" data-v="${v}" aria-pressed="${B.n === v}">${v || 'Tous'}</button>`).join('')}</div>`;
+  const srcN = k => ITEMS.filter(it => srcOf(it) === k).length;
+  const counts = n => B.mode === 'sprint' ? '' : `<div class="seg" role="group" aria-label="Nombre de calculs">${[10, 15, 20, 30, 50, 0].map(v => `<button data-act="b-n" data-v="${v}" aria-pressed="${B.n === v}">${v || (B.mode === 'gen' ? '1 par famille' : 'Tous')}</button>`).join('')}</div>`;
   return `
   <header class="hello"><div><h1>S'entraîner</h1><p>Choisis un mode, puis affine les chapitres, les types de calcul et les niveaux.</p></div></header>
   <div class="modes">${Object.entries(MODES).map(([k, m]) => `<button class="mode ch" style="--h:${m.h}" data-act="b-mode" data-m="${k}" aria-pressed="${B.mode === k}">
@@ -552,10 +594,12 @@ function viewTrain() {
     <div><h3>Types de calcul <small>sous-parties : n'en cocher aucune = tout le chapitre</small></h3>
       <div class="subs">${withSubs.map(c => `<details ${c.subs.some(s => B.subs.includes(c.n + '|' + s)) ? 'open' : ''}><summary class="ch" ${hueStyle(c.n)}><span class="chip ch" ${hueStyle(c.n)} style="min-height:28px;padding:2px 10px"><span class="sw"></span>${c.n}</span>${esc(c.title)}</summary>
         <div class="chips">${c.subs.map(s => `<button class="chip" data-act="b-sub" data-k="${esc(c.n + '|' + s)}" aria-pressed="${B.subs.includes(c.n + '|' + s)}">${rich(s)}</button>`).join('')}</div></details>`).join('')}</div></div>
+    <div><h3>Source <small>le livre, des bonus dans le même style, des calculs générés à l’infini</small></h3>
+      ${B.mode === 'gen' ? '<p class="muted small">Imposé par le mode « Infini » : uniquement les familles générées.</p>' : `<div class="chips">${SRC_KEYS.map(k => `<button class="chip" data-act="b-src" data-k="${k}" aria-pressed="${B.src.includes(k)}">${k === 'gen' ? ic('i-inf') : ''}${SRC[k]}<small>${srcN(k)}${k === 'gen' ? ' familles' : ''}</small></button>`).join('')}</div>`}</div>
     <div class="grid g2">
       <div><h3>Niveaux</h3><div class="chips">${[1, 2, 3].map(l => `<button class="chip" data-act="b-lv" data-l="${l}" aria-pressed="${B.lv.includes(l)}">${stars(l)}${['intermédiaire', 'difficile', 'très difficile'][l - 1]}</button>`).join('')}</div></div>
       <div><h3>Calculs</h3>${B.mode === 'review' || B.mode === 'fav' ? `<p class="muted small">Imposé par le mode « ${MODES[B.mode].name} ».</p>` : `<div class="seg" role="group" aria-label="Statut">${[['all', 'Tous'], ['new', 'Nouveaux'], ['seen', 'Déjà vus'], ['review', 'À revoir'], ['due', 'Révisions dues']].map(([v, l]) => `<button data-act="b-st" data-v="${v}" aria-pressed="${B.st === v}">${l}</button>`).join('')}</div>`}</div>
-      <div><h3>${B.mode === 'sprint' ? 'Durée' : 'Nombre de calculs'}</h3>${B.mode === 'sprint' ? `<div class="seg" role="group" aria-label="Durée">${[3, 5, 10, 15, 20].map(v => `<button data-act="b-dur" data-v="${v}" aria-pressed="${B.dur === v}">${v} min</button>`).join('')}</div>` : counts()}</div>
+      <div><h3>${B.mode === 'sprint' ? 'Durée' : B.mode === 'gen' ? 'Nombre de tirages' : 'Nombre de calculs'}</h3>${B.mode === 'sprint' ? `<div class="seg" role="group" aria-label="Durée">${[3, 5, 10, 15, 20].map(v => `<button data-act="b-dur" data-v="${v}" aria-pressed="${B.dur === v}">${v} min</button>`).join('')}</div>` : counts()}</div>
       <div><h3>Options</h3><label class="switch"><span>Ligne de notes sous le calcul<br><small class="muted">pour l'Apple Pencil, comme « au plus une ligne de notes »</small></span><input type="checkbox" data-act="b-scratch" ${pref('scratch', false) ? 'checked' : ''}></label></div>
     </div>
   </div>
@@ -566,6 +610,11 @@ function updateCount() {
   const el = $('#bCount'); if (!el) return;
   const n = poolFor(B).length;
   const take = B.mode === 'sprint' ? n : Math.min(n, B.n || n);
+  if (B.mode === 'gen') {
+    el.textContent = plural(n ? B.n || n : 0, 'tirage', 'tirages');
+    $('#bLabel').textContent = n ? `parmi ${plural(n, 'famille', 'familles')} · ${cfgLabel(B)}` : 'Aucune famille ne correspond';
+    return;
+  }
   el.textContent = B.mode === 'sprint' ? `${plural(n, 'calcul', 'calculs')} · ${B.dur} min` : `${plural(take, 'calcul', 'calculs')}`;
   $('#bLabel').textContent = n ? `${n} correspondent · ${cfgLabel(B)}` : 'Aucun calcul ne correspond';
 }
@@ -591,7 +640,7 @@ function viewProgress() {
   const hist = [...S.sessions.values()].sort((a, b) => b.t0 - a.t0).slice(0, 12);
   const row3 = A => { const n = A.n || 1; return `<div class="bar3"><i style="width:${100 * A.g[2] / n}%;background:var(--ok)"></i><i style="width:${100 * A.g[1] / n}%;background:var(--mid)"></i><i style="width:${100 * A.g[0] / n}%;background:var(--ko)"></i></div>`; };
   const resRow = x => `<button class="res" data-act="item" data-id="${x.id}"><i style="background:var(--st-${x.o.status})"></i>
-      <div class="q"><span class="id">${x.id} · ${esc(CH[x.it.c].title)} ${stars(x.it.l)}</span><div class="mini">${rich(x.it.q)}</div></div>
+      <div class="q"><span class="id">${x.id} · ${esc(CH[x.it.c].title)} ${stars(x.it.l)}</span><div class="mini">${rich(lineOf(x.it))}</div></div>
       <span class="tm">${fmt(x.o.avg)}<small>${x.o.g[2]}/${x.o.n} réussis</small></span></button>`;
   return `
   <header class="hello"><div><h1>Progrès</h1><p>${plural(sessionsN, 'session', 'sessions')} · ${plural(all.n, 'calcul', 'calculs')} · série record : ${plural(ST.bestStreak(C), 'jour', 'jours')}</p></div></header>
@@ -700,29 +749,32 @@ function mountCharts() {
 function viewCatalogue() {
   const C = stats();
   const f = [['all', 'Tous'], ['ko', 'À revoir'], ['weak', 'Fragiles'], ['new', 'Nouveaux'], ['master', 'Maîtrisés'], ['fav', 'Favoris']];
-  return `<header class="hello"><div><h1>Catalogue</h1><p>Les 557 calculs du livre, avec ton historique. Touche un calcul pour voir la réponse.</p></div></header>
+  return `<header class="hello"><div><h1>Catalogue</h1><p>${NEX - NBON} calculs du livre, ${NBON} bonus dans le même style et ${NFAM} familles générées à l’infini, avec ton historique. Touche une ligne pour voir la réponse.</p></div></header>
   <div class="seg" role="group" aria-label="Filtrer" style="margin-bottom:16px">${f.map(([v, l]) => `<button data-act="cat-f" data-v="${v}" aria-pressed="${catFilter === v}">${l}</button>`).join('')}</div>
   <div class="stack" style="gap:12px">${DATA.chapters.map(c => {
     const items = catItems(c.n, C);
     const acq = ITEMS.filter(it => it.c === c.n && ['ok', 'master'].includes(ST.statusOf(C, it.id))).length;
     return `<details class="cat-ch ch" ${hueStyle(c.n)} data-c="${c.n}" ${openCh.has(c.n) ? 'open' : ''}>
-      <summary><span class="n">${c.n}</span><div><h3>${esc(c.title)}</h3><p>${plural(items.length, 'calcul', 'calculs')}${catFilter === 'all' ? '' : ' (filtrés)'} · ${acq} acquis</p></div>${ic('i-chev')}</summary>
+      <summary><span class="n">${c.n}</span><div><h3>${esc(c.title)}</h3><p>${catFilter === 'all' ? SRC_KEYS.map(k => [k, items.filter(it => srcOf(it) === k).length]).filter(x => x[1]).map(([k, n]) => (k === 'book' ? plural(n, 'calcul', 'calculs') : k === 'bonus' ? n + ' bonus' : plural(n, 'famille', 'familles'))).join(' + ') : plural(items.length, 'ligne', 'lignes') + ' (filtrées)'} · ${acq} acquis</p></div>${ic('i-chev')}</summary>
       <div class="cat-items" data-c="${c.n}">${openCh.has(c.n) ? catList(c.n, C) : ''}</div></details>`;
   }).join('')}</div>`;
 }
 function catItems(c, C) {
   return ITEMS.filter(it => it.c === c && (catFilter === 'all' || (catFilter === 'fav' ? isFav(it.id) : ST.statusOf(C, it.id) === catFilter)));
 }
+const GRP = { book: 'Livre', bonus: 'Bonus · dans le style du livre', gen: 'Générés à l’infini · une ligne par type de calcul' };
 function catList(c, C) {
   const items = catItems(c, C);
   if (!items.length) return '<p class="muted small" style="padding:8px">Aucun calcul dans ce filtre.</p>';
-  let sub = null;
+  let sub = null, grp = null;
   return items.map(it => {
-    const o = C.st.get(it.id), s = o?.status || 'new';
-    const head = it.s && it.s !== sub ? `<div class="cat-sub">${rich(it.s)}</div>` : '';
+    const o = C.st.get(it.id), s = o?.status || 'new', g = srcOf(it);
+    let head = '';
+    if (g !== grp) { head = `<div class="cat-grp">${g === 'gen' ? ic('i-inf') : ''}${GRP[g]}</div>`; grp = g; sub = null; }
+    if (it.s && it.s !== sub) head += `<div class="cat-sub">${rich(it.s)}</div>`;
     sub = it.s;
     return `${head}<button class="item" data-act="item" data-id="${it.id}"><span class="id">${it.id}${stars(it.l)}</span>
-      <span class="q">${rich(it.q)}</span>
+      <span class="q">${rich(lineOf(it))}</span>
       <span class="st">${isFav(it.id) ? ic('i-heart-f', 'fav-on') : ''}${o ? `${o.g[2]}/${o.n} · ${fmt(o.avg)}` : ''}<i class="${s}" title="${ST.STATUS[s].label}"></i></span></button>`;
   }).join('');
 }
@@ -770,7 +822,7 @@ function viewSettings() {
       <details><summary class="small" style="cursor:pointer;min-height:40px">Coller une sauvegarde</summary><textarea id="impTxt" placeholder='{"v":1,"sessions":…}'></textarea><button class="btn" style="margin-top:8px" data-act="import">Importer</button></details></section>
     <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">I</span> coup de pouce · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
     <section class="card stack" style="gap:10px"><h2>Tout effacer</h2><p class="muted">Supprime toutes les sessions et les réglages, sur tous tes appareils synchronisés.</p><div><button class="btn hot" data-act="reset">Réinitialiser ma progression</button></div></section>
-    <p class="tiny muted">Énoncés et corrigés : « Calcul mental — Entraînement intensif » (557 calculs). Rendu des formules : KaTeX.</p>
+    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus et les ${NFAM} familles générées ont été écrits pour cette app ; leurs réponses sont recalculées par un logiciel de calcul formel. Rendu des formules : KaTeX.</p>
   </div>`;
 }
 
@@ -807,9 +859,14 @@ const A = {
   close: closeSheet,
   'dlg-yes': () => { const r = dlgResolve; dlgResolve = null; r?.(true); },
   'dlg-no': () => { const r = dlgResolve; dlgResolve = null; r?.(false); closeSheet(); },
-  item: el => openItem(el.dataset.id),
-  'det-reveal': () => { const sh = $('#sheet'); const id = sh.querySelector('[data-act="practice"]').dataset.id; $('#detAns').innerHTML = answerHTML(BYID.get(id)); fitMath(sh); },
-  practice: el => startSession({ ids: [el.dataset.id], mode: 'single', label: 'Calcul ' + el.dataset.id }),
+  item: el => openItem(el.dataset.id, el.dataset.k && X ? X.results[+el.dataset.k]?.inst : null),
+  'det-reveal': () => { const sh = $('#sheet'); const id = sh.querySelector('[data-act="practice"]').dataset.id; $('#detAns').innerHTML = answerHTML(face(BYID.get(id))); fitMath(sh); },
+  'det-again': el => { sample(BYID.get(el.dataset.id), true); openItem(el.dataset.id); },
+  practice: el => {
+    const id = el.dataset.id;
+    if (BYID.get(id).g) startSession({ ids: Array(5).fill(id), mode: 'gen', label: 'Famille ' + id });
+    else startSession({ ids: [id], mode: 'single', label: 'Calcul ' + id });
+  },
   fav: el => {
     const id = el.dataset.id, v = !isFav(id);
     setPref('f:' + id, v);
@@ -821,7 +878,7 @@ const A = {
     const r = RECO && RECO.items.length ? RECO : ST.recommend(C, progItems(), 15);
     startSession({ ids: r.items.map(it => it.id), mode: 'reco', label: 'Session recommandée' });
   },
-  prop: el => { const p = PROPS[+el.dataset.k]; if (p) startFromCfg({ ...DEF_CFG, ...p.prop }, p.title); },
+  prop: el => { const p = PROPS[+el.dataset.k]; if (p) startFromCfg({ ...defCfg(), ...p.prop }, p.title); },
   'open-ch': (el, e) => { e.preventDefault(); openCh.add(+el.dataset.c); catFilter = 'all'; location.hash = '#catalogue'; if (route === 'catalogue') render(); setTimeout(() => document.querySelector(`.cat-ch[data-c="${el.dataset.c}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 60); },
   'cat-f': el => { catFilter = el.dataset.v; render(true); },
   heat: el => toast(el.dataset.tip),
@@ -843,12 +900,18 @@ const A = {
     else { B.subs.push(k); B.exc = B.exc.filter(x => x !== c); if (B.inc.length && !B.inc.includes(c)) B.inc.push(c); }
     render(true);
   },
+  'b-src': el => {
+    const k = el.dataset.k, on = B.src.includes(k);
+    if (on && B.src.length === 1) return toast('Garde au moins une source.');
+    B.src = on ? B.src.filter(x => x !== k) : SRC_KEYS.filter(x => x === k || B.src.includes(x));
+    render(true);
+  },
   'b-lv': el => { const l = +el.dataset.l; B.lv = B.lv.includes(l) ? B.lv.filter(x => x !== l) : [...B.lv, l].sort(); render(true); },
   'b-st': el => { B.st = el.dataset.v; render(true); },
   'b-n': el => { B.n = +el.dataset.v; render(true); },
   'b-dur': el => { B.dur = +el.dataset.v; render(true); },
-  'b-reset': () => { B = { ...DEF_CFG }; render(true); },
-  'b-start': () => { setPref('builder', B); startFromCfg(B); },
+  'b-reset': () => { B = defCfg(); render(true); },
+  'b-start': () => { setPref('builder', structuredClone(B)); startFromCfg(B); },
   // session
   's-quit': quit, 's-pause': pause, 's-resume': resume, 's-reveal': reveal, 's-skip': skip, 's-hint': hint,
   grade: el => grade(+el.dataset.g),
@@ -947,7 +1010,11 @@ async function boot() {
     $('#bootMsg').textContent = 'Impossible de charger les calculs. Vérifie ta connexion puis recharge la page.';
     return;
   }
-  ITEMS = DATA.items;
+  // per chapter: the book's calculations, then the bonus ones, then the generated families
+  const rank = it => (it.g ? 2 : it.b ? 1 : 0);
+  ITEMS = DATA.items.concat(GENERATORS.map(g => ({ id: g.id, c: g.c, l: g.l, s: g.s, t: g.t, k: g.k, g: 1, make: () => g.make() })))
+    .sort((a, b) => a.c - b.c || rank(a) - rank(b));
+  NFAM = GENERATORS.length; NEX = ITEMS.length - NFAM; NBON = ITEMS.filter(it => it.b).length;
   for (const it of ITEMS) BYID.set(it.id, it);
   for (const c of DATA.chapters) CH[c.n] = c;
   go();
