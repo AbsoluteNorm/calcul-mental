@@ -1,0 +1,19 @@
+% Chapters without calculations from the book: they only hold generated families (one module per chapter in
+% js/parts/, ch31.js to ch46.js), written for the app: linear algebra, counting, probability and statistics,
+% for the programs of ECG (mathématiques approfondies) and MPSI/MP.
+# 31 | Espaces vectoriels et dimension | Répondre de tête.
+# 32 | Applications linéaires | Répondre de tête.
+# 33 | Valeurs propres | Répondre de tête.
+# 34 | Diagonalisation et polynômes de matrices | Répondre de tête.
+# 35 | Espaces euclidiens et matrices symétriques | Calculer, dans $\R^n$ muni du produit scalaire usuel sauf mention contraire.
+# 36 | Dénombrement | Donner le nombre demandé.
+# 37 | Coefficients binomiaux | Calculer.
+# 38 | Probabilités : événements | Donner la probabilité (fraction irréductible, ou décimal exact).
+# 39 | Probabilités conditionnelles | Donner la probabilité (fraction irréductible, ou décimal exact).
+# 40 | Espérance, variance, covariance | Calculer.
+# 41 | Lois discrètes usuelles | Calculer.
+# 42 | Couples et sommes de variables discrètes | Calculer.
+# 43 | Variables à densité (ECG) | Calculer.
+# 44 | Lois normales et gamma (ECG) | Calculer.
+# 45 | Inégalités et théorèmes limites | Calculer ou majorer.
+# 46 | Estimation (ECG) | Calculer.

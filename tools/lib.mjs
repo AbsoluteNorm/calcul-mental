@@ -31,6 +31,12 @@ export const MACROS = {
   '\\Z': '\\mathbb{Z}',
   '\\Q': '\\mathbb{Q}',
   '\\K': '\\mathbb{K}',
+  '\\Ker': '\\operatorname{Ker}',
+  '\\Cov': '\\operatorname{Cov}',
+  '\\Card': '\\operatorname{Card}',
+  '\\Id': '\\operatorname{Id}',
+  '\\suit': '\\sim',
+  '\\tp': '{#1}^{\\top}',
 };
 
 export function parseFile(file) {

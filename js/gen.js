@@ -291,7 +291,7 @@ export const GENERATORS = [
       ['\\det(A^{-1})', fr(1, d), `${D}.inv().det()`],
       ['\\det(A^2)', fr(d * d), `(${D}**2).det()`],
       [`\\det(${k === -1 ? '-' : k}A^{-1})`, fr(k ** m, d), `(${k}*${D}.inv()).det()`],
-      ['\\det(A^\\top A)', fr(d * d), `(${D}.T*${D}).det()`],
+      ['\\det(\\tp{A}A)', fr(d * d), `(${D}.T*${D}).det()`],
     ]);
     return { q: `$A\\in\\mathcal{M}_${m}(\\R)$, $\\det A=${d}$ : $${ask}$`, a: `$${fl(val)}$`, chk: zero(truth) };
   } },

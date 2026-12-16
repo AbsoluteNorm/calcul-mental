@@ -22,7 +22,7 @@ A: $0$
 H: antisymétrique d'ordre impair
 
 @ 4.6 | 1
-Q: $A\in\mathcal{M}_3(\R)$, $\det A=5$ : $\det(2A)$, $\det(A^{-1})$, $\det(-A^\top)$
+Q: $A\in\mathcal{M}_3(\R)$, $\det A=5$ : $\det(2A)$, $\det(A^{-1})$, $\det(-\tp{A})$
 A: $40$, $\dfrac{1}{5}$, $-5$
 
 @ 4.7 | 2
@@ -54,15 +54,15 @@ Q: $D_n=\det\begin{pmatrix}2&-1&&(0)\\-1&\ddots&\ddots&\\&\ddots&\ddots&-1\\(0)&
 A: $D_n=2D_{n-1}-D_{n-2}$, $D_n=n+1$
 
 @ 4.14 | 3
-Q: $\det(I_3+uv^\top)$, $u=\begin{pmatrix}1\\2\\3\end{pmatrix}$, $v=\begin{pmatrix}1\\1\\1\end{pmatrix}$
-A: $1+v^\top u=7$
+Q: $\det(I_3+u\,\tp{v})$, $u=\begin{pmatrix}1\\2\\3\end{pmatrix}$, $v=\begin{pmatrix}1\\1\\1\end{pmatrix}$
+A: $1+\tp{v}u=7$
 
 @ 4.15 | 1
 Q: $\rg\begin{pmatrix}1&2&3\\2&4&6\\1&1&1\end{pmatrix}$
 A: $2$
 
 @ 4.16 | 1
-Q: $\rg(uv^\top)$, $u,v\in\R^n\setminus\{0\}$
+Q: $\rg(u\,\tp{v})$, $u,v\in\R^n\setminus\{0\}$
 A: $1$
 
 @ 4.17 | 2

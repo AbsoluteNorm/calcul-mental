@@ -1,9 +1,10 @@
 // Usage: node tools/check.mjs src/ch06.txt [more files...]
 // Parses the files, reports format + KaTeX errors, and renders each chapter
-// to PNG sheets (statement | answer | idea) in the scratchpad check/ folder
+// to PNG sheets (statement | answer | idea) in the system's temporary folder (or in CHECK_OUT)
 // so they can be compared visually with the PDF.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { parseFile, renderRich } from './lib.mjs';
 
@@ -11,7 +12,7 @@ const require = createRequire(import.meta.url);
 const katex = require('katex');
 const { chromium } = require('playwright');
 
-const OUT = process.env.CHECK_OUT || '/tmp/claude-0/s/501207840447/scratchpad/check';
+const OUT = process.env.CHECK_OUT || path.join(os.tmpdir(), 'calcul-mental-check');
 fs.mkdirSync(OUT, { recursive: true });
 const css = fs.readFileSync(require.resolve('katex/dist/katex.min.css'), 'utf8')
   .replace(/url\(fonts\//g, 'url(file://' + path.dirname(require.resolve('katex/dist/katex.min.css')) + '/fonts/');

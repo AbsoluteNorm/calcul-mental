@@ -148,6 +148,7 @@ main { padding: calc(20px + var(--safe-t)) max(4vw, 16px) calc(96px + var(--safe
 .chip.inc { border-color: var(--c, var(--accent)); background: color-mix(in srgb, var(--c, var(--accent)) 16%, var(--raise)); color: var(--ink); }
 .chip.exc { border-color: var(--ko); background: color-mix(in srgb, var(--ko) 10%, var(--raise)); color: var(--ink-3); text-decoration: line-through; }
 .chip .sw { width: 12px; height: 12px; border-radius: 4px; background: var(--c); flex: none; }
+.chip.na, .item.na { opacity: .5; }   /* belongs to the other track only */
 .chip .mark { font-size: 12px; font-weight: 800; width: 16px; text-align: center; }
 .chip > svg { width: 17px; height: 17px; }
 .chip small { font: 600 12.5px var(--font); color: var(--ink-3); }
@@ -331,7 +332,7 @@ label.field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color:
 .qband { background: var(--c); color: #fff; padding: 12px 18px; display: flex; align-items: flex-start; gap: 12px; justify-content: space-between; }
 .qband .stars { margin-top: 4px; flex: none; }
 .qband .t { display: flex; align-items: flex-start; gap: 10px; font-weight: 600; font-size: 14.5px; }
-.qband .t i { font: 700 15px var(--font-h); font-style: normal; background: rgba(255,255,255,.22); padding: 3px 10px; border-radius: 9px; }
+.qband .t i { font: 700 15px var(--font-h); font-style: normal; background: rgba(255,255,255,.22); padding: 3px 10px; border-radius: 9px; flex: none; white-space: nowrap; }
 .qband .stars svg { color: #fff; width: 17px; height: 17px; }
 .qband .sub { opacity: .85; font-weight: 500; }
 .qband .tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); font: 600 11.5px var(--font); vertical-align: middle; white-space: nowrap; }

@@ -802,7 +802,7 @@ export const BASES = [
     const g = M.flat().reduce((g, v) => gcd(g, v), N), eq = `$${sum(a.map((v, i) => [v, 'xyz'[i]]))}=0$`, P = '(a*a.T/a.dot(a))';
     const what = [`Projection orthogonale sur $\\Vect\\big(${vec(a)}\\big)$`, `Symétrie orthogonale par rapport à $\\Vect\\big(${vec(a)}\\big)$`,
       `Projection orthogonale sur ${d === 2 ? 'la droite' : 'le plan'} d’équation ${eq}`, `Symétrie orthogonale par rapport ${d === 2 ? 'à la droite' : 'au plan'} d’équation ${eq}`][t];
-    return { q: what, a: `$${N === g ? '' : `\\frac{1}{${N / g}}`}${mat(M.map(r => r.map(v => v / g)))}$`, h: ['$P=\\frac{1}{\\|a\\|^2}\\,a\\,a^{\\mathsf T}$', '$2P-I$, avec $P=\\frac{1}{\\|a\\|^2}\\,a\\,a^{\\mathsf T}$', '$I-\\frac{1}{\\|a\\|^2}\\,a\\,a^{\\mathsf T}$, avec $a$ normal', '$I-\\frac{2}{\\|a\\|^2}\\,a\\,a^{\\mathsf T}$, avec $a$ normal'][t],
+    return { q: what, a: `$${N === g ? '' : `\\frac{1}{${N / g}}`}${mat(M.map(r => r.map(v => v / g)))}$`, h: ['$P=\\frac{1}{\\|a\\|^2}\\,a\\,\\tp{a}$', '$2P-I$, avec $P=\\frac{1}{\\|a\\|^2}\\,a\\,\\tp{a}$', '$I-\\frac{1}{\\|a\\|^2}\\,a\\,\\tp{a}$, avec $a$ normal', '$I-\\frac{2}{\\|a\\|^2}\\,a\\,\\tp{a}$, avec $a$ normal'][t],
       chk: { k: 'mat', f: `lambda ANS: list((lambda a: ANS-(${[P, `2*${P}-eye(${d})`, `eye(${d})-${P}`, `eye(${d})-2*${P}`][t]}))(Matrix(${JSON.stringify(a)})))` } };
   } },
   { id: '29.G6', c: 29, l: 2, t: 'Produit scalaire intégral de polynômes', make() {
@@ -813,7 +813,7 @@ export const BASES = [
     return { q: `Pour $\\langle P,Q\\rangle=\\int_{${lo}}^{${hi}}P(t)Q(t)\\,\\dd t$ : $${norm ? `\\|${poly(p, 'X')}\\|^2` : `\\langle ${poly(p, 'X')},${poly(q, 'X')}\\rangle`}$`, a: `$${fl(val)}$`,
       chk: zero(`integrate((${ppy(p)})*(${ppy(q)}),(x,${lo},${hi}))`) };
   } },
-  { id: '29.G7', c: 29, l: 1, t: 'Produit scalaire et norme de matrices', k: 'Avec $\\langle A,B\\rangle=\\tr(A^{\\mathsf T}B)$.', make() {
+  { id: '29.G7', c: 29, l: 1, t: 'Produit scalaire et norme de matrices', k: 'Avec $\\langle A,B\\rangle=\\tr(\\tp{A}B)$.', make() {
     const A = until(() => rmat(2, 2, () => ri(-3, 4)), A => A.flat().some(Boolean)), B = rmat(2, 2, () => ri(-3, 4));
     if (ri(0, 2)) return { q: `$\\left\\langle${mat(A)},${mat(B)}\\right\\rangle$`, a: `$${dot(A.flat(), B.flat())}$`, h: 'somme des produits des coefficients de même place', chk: zero(`(${py(A)}.T*${py(B)}).trace()`) };
     return { q: `$\\left\\|${mat(A)}\\right\\|$`, a: `$${root(1, dot(A.flat(), A.flat()))}$`, h: 'racine de la somme des carrés des coefficients', chk: zero(`sqrt((${py(A)}.T*${py(A)}).trace())`) };

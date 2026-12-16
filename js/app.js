@@ -3,6 +3,7 @@ import { S, pref, setPref, sync } from './store.js';
 import * as ST from './stats.js';
 import { GENERATORS } from './gen.js';
 import { BASES } from './gen-bases.js';
+import { PARTS } from './parts/index.js';
 import { TIPS, NTIPS } from './tips.js';
 import * as SND from './sound.js';
 
@@ -10,15 +11,26 @@ import * as SND from './sound.js';
 const $ = (s, r = document) => r.querySelector(s);
 const view = $('#view');
 const HUES = [0, 262, 285, 305, 328, 350, 18, 40, 62, 85, 135, 158, 178, 198, 218, 235, 248,
-  274, 295, 316, 339, 4, 29, 51, 73, 110, 146, 168, 188, 208, 226];   // one per chapter
+  274, 295, 316, 339, 4, 29, 51, 73, 110, 146, 168, 188, 208, 226,
+  254, 270, 288, 308, 330, 22, 44, 96, 122, 148, 170, 190, 210, 230, 70, 352];   // one per chapter
 const MACROS = {
   '\\ch': '\\operatorname{ch}', '\\sh': '\\operatorname{sh}', '\\th': '\\operatorname{th}', '\\tr': '\\operatorname{tr}',
   '\\rg': '\\operatorname{rg}', '\\Vect': '\\operatorname{Vect}', '\\Sp': '\\operatorname{Sp}', '\\Re': '\\operatorname{Re}',
   '\\Im': '\\operatorname{Im}', '\\PGCD': '\\operatorname{PGCD}', '\\dd': '\\mathrm{d}', '\\R': '\\mathbb{R}', '\\C': '\\mathbb{C}',
   '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}', '\\Q': '\\mathbb{Q}', '\\K': '\\mathbb{K}',
+  '\\Ker': '\\operatorname{Ker}', '\\Cov': '\\operatorname{Cov}', '\\Card': '\\operatorname{Card}', '\\Id': '\\operatorname{Id}',
+  '\\suit': '\\sim', '\\tp': '{#1}^{\\top}',   // the two notations that depend on the track: see NOTA
 };
+// "X follows the law" and the transpose are not written the same way in the two tracks the app serves
+const NOTA = {
+  mp: { name: 'MPSI / MP', ex: 'X\\sim\\mathcal{B}(n,p),\\quad A^{\\top}', macros: { '\\suit': '\\sim', '\\tp': '{#1}^{\\top}' } },
+  ecg: { name: 'ECG', ex: 'X\\hookrightarrow\\mathcal{B}(n,p),\\quad {}^{t}\\!A', macros: { '\\suit': '\\hookrightarrow', '\\tp': '{}^{t}\\!{#1}' } },
+};
+// A family or a chapter that belongs to one track only says so at the end of its title
+const TRACKS = { all: 'Les deux', mp: 'MPSI / MP', ecg: 'ECG' };
+const trackOfTitle = t => (/\((MPSI\/MP|MP)\)$/.test(t) ? 'mp' : /\(ECG\)$/.test(t) ? 'ecg' : '');
 const GROUPS = [
-  { name: 'Algèbre linéaire', ch: [1, 2, 3, 4, 5] },
+  { name: 'Calcul matriciel', ch: [1, 2, 3, 4, 5] },
   { name: 'Analyse', ch: [6, 7, 8, 9] },
   { name: 'Suites et équations', ch: [10, 11] },
   { name: 'Polynômes', ch: [12] },
@@ -27,6 +39,9 @@ const GROUPS = [
   { name: 'Fonctions usuelles', ch: [21, 22, 23] },
   { name: 'Complexes, sommes, arithmétique', ch: [24, 25, 26] },
   { name: 'Séries, permutations, géométrie', ch: [27, 28, 29, 30] },
+  { name: 'Algèbre linéaire', ch: [31, 32, 33, 34, 35] },
+  { name: 'Dénombrement', ch: [36, 37] },
+  { name: 'Probabilités', ch: [38, 39, 40, 41, 42, 43, 44, 45, 46] },
 ];
 const MODES = {
   reco: { name: 'Recommandée', ico: 'i-wave', h: 262, text: 'Révisions dues, erreurs récentes et nouveaux calculs, dosés pour toi.' },
@@ -76,13 +91,17 @@ const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-d
 const plural = (n, a, b) => n + ' ' + (n > 1 ? b : a);
 
 const rcache = new Map();
+let rnota = '';   // the notation the cached renders were made with
+const nota = () => (NOTA[pref('nota')] ? pref('nota') : 'mp');
 function tex(src) {
   if (!window.katex) return `<code>${esc(src)}</code>`;
-  try { return window.katex.renderToString('\\displaystyle ' + src, { macros: { ...MACROS }, throwOnError: false, strict: false }); }
+  try { return window.katex.renderToString('\\displaystyle ' + src, { macros: { ...MACROS, ...NOTA[nota()].macros }, throwOnError: false, strict: false }); }
   catch { return `<code>${esc(src)}</code>`; }
 }
 function rich(s) {
   if (!s) return '';
+  const nt = nota();   // changed by a button, a sync from another device or an import
+  if (nt !== rnota) { rcache.clear(); rnota = nt; }
   let h = rcache.get(s);
   if (h) return h;
   const parts = [];
@@ -145,7 +164,11 @@ const targets = () => ({ ...DEF_TARGETS, ...pref('targets', {}) });
 const targetMs = it => (targets()[it.l] || 60) * 1000;
 const isFav = id => !!pref('f:' + id, false);
 const progOff = () => pref('progOff', []);
-const progItems = () => { const off = progOff(); return ITEMS.filter(it => !off.includes(it.c)); };
+// the chosen track hides what belongs to the other one only (it stays in the catalogue)
+const track = () => (TRACKS[pref('track')] ? pref('track') : 'all');
+const trackOff = (it, tr = track()) => tr !== 'all' && !!it.tk && it.tk !== tr;
+const chHidden = c => { const tr = track(); return tr !== 'all' && ITEMS.every(it => it.c !== c || trackOff(it, tr)); };
+const progItems = () => { const off = progOff(), tr = track(); return ITEMS.filter(it => !off.includes(it.c) && !trackOff(it, tr)); };
 const subKey = it => it.c + '|' + (it.s || '');
 const srcOf = it => (it.g ? 'gen' : it.b ? 'bonus' : 'book');
 // A generated family has one id and one line of statistics, and new numbers at every draw.
@@ -210,10 +233,11 @@ function answerHTML(it, extra = '', withHint = true) {
 // ---------- pools & queues ----------
 function cfgStatus(cfg) { return cfg.mode === 'review' ? 'review' : cfg.mode === 'fav' ? 'fav' : cfg.st; }
 function poolFor(cfg, base = ITEMS) {
-  const C = stats(), t = now(), stf = cfgStatus(cfg);
+  const C = stats(), t = now(), stf = cfgStatus(cfg), tr = track();
   const subCh = new Set(cfg.subs.map(s => +s.split('|')[0]));
   const src = cfg.mode === 'gen' ? ['gen'] : cfg.src?.length ? cfg.src : SRC_KEYS;
   return base.filter(it => {
+    if (trackOff(it, tr)) return false;
     if (!src.includes(srcOf(it))) return false;
     if (cfg.inc.length && !cfg.inc.includes(it.c)) return false;
     if (cfg.exc.includes(it.c)) return false;
@@ -538,11 +562,11 @@ function proposals() {
   const out = [];
   const due = prog.filter(it => ST.isDue(C, it.id, t));
   if (due.length) out.push({ ico: 'i-redo', h: 350, title: `${plural(due.length, 'calcul', 'calculs')} à réviser`, text: 'Leur date de révision est arrivée. Les ratés passent en premier.', prop: { ...defCfg(), mode: 'random', st: 'due', exc: off, n: Math.min(20, due.length) } });
-  const chs = DATA.chapters.filter(c => !off.includes(c.n));
+  const chs = DATA.chapters.filter(c => !off.includes(c.n) && !chHidden(c.n));
   const chAgg = chs.map(c => {
     const list = C.att.filter(a => BYID.get(a.i)?.c === c.n && a.t > t - 60 * ST.DAY);
     const A = ST.agg(list);
-    const items = ITEMS.filter(it => it.c === c.n);
+    const items = prog.filter(it => it.c === c.n);
     const seen = items.filter(it => C.st.has(it.id)).length;
     const tg = list.length ? list.reduce((s, a) => s + a.d / targetMs(BYID.get(a.i)), 0) / list.length : 0;
     return { c, A, seen, total: items.length, slow: tg, fam: items.every(it => it.g) };
@@ -564,7 +588,7 @@ function proposals() {
   return out.slice(0, 4);
 }
 let PROPS = [], RECO = null;
-const FAMILIES = GENERATORS.concat(BASES);
+const FAMILIES = GENERATORS.concat(BASES, PARTS);
 let NEX = 0, NBON = 0, NFAM = 0;   // fixed calculations (book and bonus), bonus ones among them, generated families
 
 // ---------- home: the day's calculation, the week, the opening line ----------
@@ -573,22 +597,22 @@ let NEX = 0, NBON = 0, NFAM = 0;   // fixed calculations (book and bonus), bonus
 const DAY_LABEL = 'Calcul du jour';
 const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
 function dayPool() {
-  const fam = ITEMS.filter(it => it.g && it.l <= 2), off = progOff();
-  const mine = fam.filter(it => !off.includes(it.c));
+  const fam = ITEMS.filter(it => it.g && it.l <= 2), off = progOff(), tr = track();
+  const mine = fam.filter(it => !off.includes(it.c) && !trackOff(it, tr));
   return mine.length ? mine : fam;
 }
 function daily(t = now()) {
   const day = ST.dayKey(t), busy = DAILY && (DAILY.phase === 'run' || DAILY.phase === 'shown');
-  if (!busy && DAILY?.day !== day) {
+  const sig = track() + '|' + progOff().join(',');   // a change of track or of program draws the day's family again
+  if (!busy && (DAILY?.day !== day || (DAILY.phase === 'idle' && DAILY.sig !== sig))) {
     const pool = dayPool(), it = pool[hash(day) % pool.length];
-    DAILY = { day, id: it.id, main: it.id, inst: null, phase: 'idle', acc: 0, since: 0, d: 0, g: -1 };
+    DAILY = { day, sig, id: it.id, main: it.id, inst: null, phase: 'idle', acc: 0, since: 0, d: 0, g: -1 };
   }
   if (DAILY.phase === 'idle') {   // already done today, here or on another device?
-    for (const s of S.sessions.values()) {
-      if (s.lb !== DAY_LABEL || ST.dayKey(s.t0) !== DAILY.day) continue;
-      const a = s.a.find(x => x.i === DAILY.main);
-      if (a) { Object.assign(DAILY, { id: DAILY.main, phase: 'done', d: a.d, g: a.g }); break; }
-    }
+    // the day's family, or else the first one done today: the pool was another one then (track, program, version)
+    const done = [...S.sessions.values()].filter(s => s.lb === DAY_LABEL && ST.dayKey(s.t0) === DAILY.day && BYID.has(s.a[0]?.i)).sort((a, b) => a.t0 - b.t0);
+    const a = (done.find(s => s.a[0].i === DAILY.main) || done[0])?.a[0];
+    if (a) Object.assign(DAILY, { id: a.i, main: a.i, phase: 'done', d: a.d, g: a.g });
   }
   return DAILY;
 }
@@ -800,7 +824,7 @@ function viewTrain() {
   const C = stats();
   const chChip = c => {
     const st = B.inc.includes(c.n) ? 'inc' : B.exc.includes(c.n) ? 'exc' : '';
-    return `<button class="chip ch ${st}" ${hueStyle(c.n)} data-act="b-ch" data-c="${c.n}" aria-label="${esc(c.title)}${st === 'inc' ? ', inclus' : st === 'exc' ? ', exclu' : ''}">
+    return `<button class="chip ch ${st}${chHidden(c.n) ? ' na' : ''}" ${hueStyle(c.n)} data-act="b-ch" data-c="${c.n}" aria-label="${esc(c.title)}${st === 'inc' ? ', inclus' : st === 'exc' ? ', exclu' : ''}">
       <span class="sw"></span>${c.n}. ${esc(c.title)}<span class="mark">${st === 'inc' ? '✓' : st === 'exc' ? '✕' : ''}</span></button>`;
   };
   const withSubs = DATA.chapters.filter(c => c.subs.length);
@@ -867,7 +891,7 @@ function viewProgress() {
     return { c, cnt, A, total: items.length };
   });
   const lv = [1, 2, 3].map(l => ({ l, A: ST.agg(C.att.filter(a => BYID.get(a.i)?.l === l)) }));
-  const seenItems = [...C.st.entries()].map(([id, o]) => ({ id, o, it: BYID.get(id) })).filter(x => x.it);
+  const seenItems = [...C.st.entries()].map(([id, o]) => ({ id, o, it: BYID.get(id) })).filter(x => x.it && !trackOff(x.it));
   const weak = seenItems.filter(x => x.o.g[0] + x.o.g[1] > 0).sort((a, b) => ((b.o.g[0] + .5 * b.o.g[1]) / b.o.n - (a.o.g[0] + .5 * a.o.g[1]) / a.o.n) || b.o.n - a.o.n).slice(0, 6);
   const slow = seenItems.slice().sort((a, b) => b.o.avg / targetMs(b.it) - a.o.avg / targetMs(a.it)).filter(x => x.o.avg > targetMs(x.it)).slice(0, 6);
   const hist = [...S.sessions.values()].sort((a, b) => b.t0 - a.t0).slice(0, 12);
@@ -1010,7 +1034,7 @@ function catList(c, C) {
     if (g !== grp) { head = `<div class="cat-grp">${g === 'gen' ? ic('i-inf') : ''}${GRP[g]}</div>`; grp = g; sub = null; }
     if (it.s && it.s !== sub) head += `<div class="cat-sub">${rich(it.s)}</div>`;
     sub = it.s;
-    return `${head}<button class="item" data-act="item" data-id="${it.id}"><span class="id">${it.id}${stars(it.l)}</span>
+    return `${head}<button class="item${trackOff(it) ? ' na' : ''}" data-act="item" data-id="${it.id}"><span class="id">${it.id}${stars(it.l)}</span>
       <span class="q">${rich(lineOf(it))}</span>
       <span class="st">${isFav(it.id) ? ic('i-heart-f', 'fav-on') : ''}${o ? `${o.g[2]}/${o.n} · ${fmt(o.avg)}` : ''}<i class="${s}" title="${ST.STATUS[s].label}"></i></span></button>`;
   }).join('');
@@ -1038,7 +1062,8 @@ function viewTips() {
 }
 function tipList(c) {
   return `<div class="tips">${TIPS[c].map(tp => tipHTML(tp)).join('')}</div>
-    <div class="row"><button class="btn primary" data-act="tip-go" data-c="${c}">${ic('i-play')}S’entraîner sur ce chapitre</button>
+    <div class="row">${chHidden(c) ? '<span class="small muted">Chapitre de l’autre filière, écarté par le réglage «&nbsp;Ma&nbsp;filière&nbsp;».</span>'
+      : `<button class="btn primary" data-act="tip-go" data-c="${c}">${ic('i-play')}S’entraîner sur ce chapitre</button>`}
       <a class="btn" href="#catalogue" data-act="open-ch" data-c="${c}">${ic('i-book')}Voir les calculs</a></div>`;
 }
 
@@ -1071,12 +1096,19 @@ function syncText() {
 const SND_LIST = [['tick', 'Dernières secondes d’un sprint', 1], ['timeup', 'Fin du sprint', 1], ['done', 'Fin de session', 1], ['great', 'Très bonne session', 1],
   ['goal', 'Objectif du jour atteint', 1], ['record', 'Record battu', 1], ['click', 'Réponse affichée', 2]];
 function viewSettings() {
-  const off = progOff(), tg = targets(), goal = pref('goal', 20), snd = sndLevel();
+  const off = progOff(), tg = targets(), goal = pref('goal', 20), snd = sndLevel(), tr = track(), nOff = ITEMS.filter(it => trackOff(it, tr)).length;
   return `<header class="hello"><div><h1>Réglages</h1><p>Synchronisation, programme, objectifs et sauvegardes.</p></div></header>
   <div class="stack">
     <section class="card stack" id="syncCard" style="gap:12px">${syncCard()}</section>
     <section class="card stack" style="gap:12px"><h2>Mon programme</h2><p class="muted">Les chapitres désactivés ne sont plus proposés dans la session recommandée ni dans les propositions (utile si tu ne les as pas encore vus en cours).</p>
-      <div class="chips">${DATA.chapters.map(c => `<button class="chip ch ${off.includes(c.n) ? '' : 'inc'}" ${hueStyle(c.n)} data-act="prog" data-c="${c.n}" aria-pressed="${!off.includes(c.n)}"><span class="sw"></span>${c.n}. ${esc(c.title)}</button>`).join('')}</div></section>
+      <div class="chips">${DATA.chapters.map(c => `<button class="chip ch ${off.includes(c.n) ? '' : 'inc'}${chHidden(c.n) ? ' na' : ''}" ${hueStyle(c.n)} data-act="prog" data-c="${c.n}" aria-pressed="${!off.includes(c.n)}"><span class="sw"></span>${c.n}. ${esc(c.title)}</button>`).join('')}</div>
+      ${tr !== 'all' && DATA.chapters.some(c => chHidden(c.n)) ? `<p class="small muted">Estompés : les chapitres de l’autre filière, déjà écartés par le réglage « Ma filière » ci-dessous.</p>` : ''}</section>
+    <section class="card stack" style="gap:12px" id="trackCard"><h2>Filière et notations</h2>
+      <p class="muted">Les chapitres 31 à 46 (algèbre linéaire, dénombrement, probabilités) suivent deux programmes : MPSI / MP et ECG mathématiques approfondies. Ce qui n’appartient qu’à l’un des deux le dit à la fin de son titre : (MP), (MPSI/MP) ou (ECG).</p>
+      <div><h3 style="margin-bottom:8px">Ma filière</h3><div class="seg" role="group" aria-label="Filière">${Object.entries(TRACKS).map(([v, l]) => `<button data-act="track" data-v="${v}" aria-pressed="${tr === v}">${l}</button>`).join('')}</div>
+        <p class="small muted" style="margin-top:8px">${tr === 'all' ? 'Tout est proposé, quelle que soit la filière.' : `${plural(nOff, 'type de calcul réservé', 'types de calcul réservés')} à l’autre filière ${nOff > 1 ? 'ne sont plus proposés' : 'n’est plus proposé'} dans les sessions ; ${nOff > 1 ? 'ils restent' : 'il reste'} dans le catalogue.`}</p></div>
+      <div><h3 style="margin-bottom:8px">Notations</h3><div class="seg" role="group" aria-label="Notations">${Object.entries(NOTA).map(([v, o]) => `<button data-act="nota" data-v="${v}" aria-pressed="${nota() === v}">${o.name}</button>`).join('')}</div>
+        <p class="small" style="margin-top:8px">On écrit ${rich('$X\\suit\\mathcal{B}(n,p)$')} pour une loi et ${rich('$\\tp{A}$')} pour une transposée.</p></div></section>
     <section class="card stack" style="gap:12px"><h2>Objectifs</h2>
       <div><h3 style="margin-bottom:8px">Calculs par jour</h3><div class="seg">${[10, 20, 30, 50, 80].map(v => `<button data-act="goal" data-v="${v}" aria-pressed="${goal === v}">${v}</button>`).join('')}</div></div>
       <div><h3 style="margin-bottom:8px">Temps cible par calcul</h3><p class="small muted" style="margin-bottom:10px">Sert à repérer les calculs trop lents dans le bilan et les statistiques.</p>
@@ -1092,7 +1124,7 @@ function viewSettings() {
       <details><summary class="small" style="cursor:pointer;min-height:40px">Coller une sauvegarde</summary><textarea id="impTxt" placeholder='{"v":1,"sessions":…}'></textarea><button class="btn" style="margin-top:8px" data-act="import">Importer</button></details></section>
     <section class="card stack" style="gap:10px"><h2>Raccourcis clavier</h2><p class="small muted">Avec un clavier sur iPad : <span class="kbd">Espace</span> afficher la réponse · <span class="kbd">1</span> raté · <span class="kbd">2</span> hésitant · <span class="kbd">3</span> réussi · <span class="kbd">I</span> coup de pouce · <span class="kbd">→</span> passer · <span class="kbd">P</span> pause · <span class="kbd">Échap</span> terminer.</p></section>
     <section class="card stack" style="gap:10px"><h2>Tout effacer</h2><p class="muted">Supprime toutes les sessions et les réglages, sur tous tes appareils synchronisés.</p><div><button class="btn hot" data-act="reset">Réinitialiser ma progression</button></div></section>
-    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus, les ${NFAM} familles générées et les ${NTIPS} conseils ont été écrits pour cette app ; les réponses sont recalculées par un logiciel de calcul formel. Les chapitres 17 à 30 (bases du calcul, fonctions usuelles, complexes, sommes, arithmétique, séries, permutations, produit scalaire, deux variables) ne contiennent que des familles générées, sur les thèmes d’un cahier de calcul de première année. Rendu des formules : KaTeX.</p>
+    <p class="tiny muted">Énoncés et corrigés du livre : « Calcul mental — Entraînement intensif » (${NEX - NBON} calculs). Les ${NBON} bonus, les ${NFAM} familles générées et les ${NTIPS} conseils ont été écrits pour cette app ; les réponses sont recalculées par un logiciel de calcul formel. Les chapitres 17 à 30 (bases du calcul, fonctions usuelles, complexes, sommes, arithmétique, séries, permutations, produit scalaire, deux variables) ne contiennent que des familles générées, sur les thèmes d’un cahier de calcul de première année ; les chapitres 31 à 46 (algèbre linéaire, dénombrement, probabilités) aussi, d’après les programmes officiels de MPSI / MP et d’ECG mathématiques approfondies. Rendu des formules : KaTeX.</p>
   </div>`;
 }
 
@@ -1213,6 +1245,9 @@ const A = {
   // settings
   prog: el => { const c = +el.dataset.c; const off = progOff(); setPref('progOff', off.includes(c) ? off.filter(x => x !== c) : [...off, c]); render(true); },
   goal: el => { setPref('goal', +el.dataset.v); render(true); },
+  // a track brings its notations with it; they can still be chosen apart
+  track: el => { const v = el.dataset.v; if (!TRACKS[v]) return; setPref('track', v); if (NOTA[v]) setPref('nota', v); render(true); },
+  nota: el => { if (!NOTA[el.dataset.v]) return; setPref('nota', el.dataset.v); render(true); },
   snd: el => { const v = +el.dataset.v; setPref('snd', v); render(true); if (v) { SND.unlock(); SND.play(v === 2 ? 'click' : 'done'); } },
   'snd-play': el => { if (!SND.play(el.dataset.s)) toast('Le son n’a pas pu démarrer sur cet appareil.'); },
   export: async () => { try { await navigator.clipboard.writeText(store.exportJSON()); toast('Sauvegarde copiée dans le presse-papiers'); } catch { toast('Copie refusée par le navigateur'); } },
@@ -1317,11 +1352,15 @@ async function boot() {
   }
   // per chapter: the book's calculations, then the bonus ones, then the generated families
   const rank = it => (it.g ? 2 : it.b ? 1 : 0);
+  const chTrack = Object.fromEntries(DATA.chapters.map(c => [c.n, trackOfTitle(c.title)]));
   ITEMS = DATA.items.concat(FAMILIES.map(g => ({ id: g.id, c: g.c, l: g.l, s: g.s, t: g.t, k: g.k, g: 1, make: () => g.make() })))
     .sort((a, b) => a.c - b.c || rank(a) - rank(b));
+  for (const it of ITEMS) { const tk = chTrack[it.c] || (it.g ? trackOfTitle(it.t) : ''); if (tk) it.tk = tk; }
   NFAM = FAMILIES.length; NEX = ITEMS.length - NFAM; NBON = ITEMS.filter(it => it.b).length;
   for (const it of ITEMS) BYID.set(it.id, it);
   for (const c of DATA.chapters) CH[c.n] = c;
+  // a group only shows the chapters that exist
+  for (let k = GROUPS.length - 1; k >= 0; k--) { GROUPS[k].ch = GROUPS[k].ch.filter(c => CH[c]); if (!GROUPS[k].ch.length) GROUPS.splice(k, 1); }
   go();
   store.startSync();
   if ('serviceWorker' in navigator && store.canGist() && /^https:|^http:\/\/localhost/.test(location.href)) {

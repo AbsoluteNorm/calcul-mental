@@ -1,2 +1,4 @@
 tools/node_modules/
 calcul-mental-pwa.zip
+__pycache__/
+samples.json

@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
-"""Checks the generated families of js/gen.js end to end.
+"""Checks the generated families (js/gen.js, js/gen-bases.js, js/parts/) end to end.
 
 For every sample, the answer exactly as the app displays it (LaTeX) is parsed back into a sympy
 object and handed to the sample's own check, which recomputes the result from the question's data.
+The checks of chapters 31 to 46 call helpers named cNN_..., defined in tools/chk/chNN.py.
 
     node tools/gen_samples.mjs 200 > /tmp/samples.json && python3 tools/verify_gen.py /tmp/samples.json
 """
-import json, math, re, signal, sys, collections
+import json, math, re, signal, sys, collections, os, itertools
+from fractions import Fraction
 import mpmath as mp
 from sympy import (Matrix, eye, diag, Rational, Integer, rem, expand, Poly, solve, integrate, diff, log, exp, sin, cos, tan,
                    atan, asin, acos, atan2, sinh, cosh, tanh, sqrt, pi, I, E, oo, Symbol, simplify, N, sympify, limit, series,
                    roots, Abs, binomial, factorial, igcd, ilcm, divisor_count, summation, Sum, Interval, Union, FiniteSet,
-                   EmptySet, S, solveset, hessian, real_roots, cancel)
+                   EmptySet, S, solveset, hessian, real_roots, cancel, zeros, ones, floor, ceiling, gamma, erf, Piecewise,
+                   GramSchmidt, Min, Max, sign, Eq, symbols, nsimplify, together, factor, degree, Lambda)
 from sympy.combinatorics import Permutation
 from sympy.parsing.latex import parse_latex
 
@@ -149,7 +152,7 @@ def recf(step, u0, k):
 def tex(s):
     """One LaTeX expression -> sympy."""
     s = s.strip()
-    for u, v in ((r'\dfrac', r'\frac'), (r'\left', ''), (r'\right', ''), (r'\,', ' '), (r'\ ', ' '), ('I_n', 'q'),
+    for u, v in (('{,}', '.'), (r'\dfrac', r'\frac'), (r'\left', ''), (r'\right', ''), (r'\,', ' '), (r'\ ', ' '), ('I_n', 'q'),
                  (r'\times', r'\cdot')):
         s = s.replace(u, v)
     for u, v in (('ch', 'cosh'), ('sh', 'sinh'), ('th', 'tanh')):  # the app's French names
@@ -211,6 +214,21 @@ def is_zero(v):
     return all(abs(complex(N(v.subs({s: p for s in v.free_symbols}), 30))) < 1e-12 for p in pts)
 
 
+# helpers of the chapters of js/parts/: tools/chk/chNN.py, loaded for the chapters present in the samples
+HELPERS = {}
+
+
+def load_helpers(chapters):
+    here = os.path.dirname(os.path.abspath(__file__))
+    for c in sorted(chapters):
+        f = os.path.join(here, 'chk', f'ch{c}.py')
+        if os.path.exists(f):
+            # each file runs in its own namespace; only its cNN_ names are offered to the checks
+            mod = {'__file__': f}
+            exec(compile(open(f, encoding='utf8').read(), f, 'exec'), mod)
+            HELPERS.update({k: v for k, v in mod.items() if re.match(r'c\d+_', k)})
+
+
 def check(smp):
     """A sample's check, or each of its checks in turn."""
     c = smp['chk']
@@ -232,7 +250,13 @@ def check_one(c, smp):
               binomial=binomial, factorial=factorial, igcd=igcd, ilcm=ilcm, divisor_count=divisor_count, S=S,
               solveset=solveset, hessian=hessian, real_roots=real_roots, cancel=cancel, Permutation=Permutation,
               prod=math.prod, pow=pow, divmod=divmod, abs=abs, all=all, any=any, int=int, Integer=Integer,
-              sameset=sameset, ssum=ssum, ints=ints, cyc=cyc, pcomp=pcomp, ppow=ppow, bil=bil)
+              sameset=sameset, ssum=ssum, ints=ints, cyc=cyc, pcomp=pcomp, ppow=ppow, bil=bil,
+              re=re, tex=tex, Fraction=Fraction, product=itertools.product, permutations=itertools.permutations,
+              combinations=itertools.combinations, zeros=zeros, ones=ones, floor=floor, ceiling=ceiling, gamma=gamma,
+              erf=erf, Piecewise=Piecewise, GramSchmidt=GramSchmidt, Min=Min, Max=Max, sign=sign, Eq=Eq, Symbol=Symbol,
+              symbols=symbols, nsimplify=nsimplify, together=together, factor=factor, degree=degree, simplify=simplify,
+              summation=summation, Sum=Sum, sympify=sympify, min=min, max=max, tuple=tuple, dict=dict, zip=zip,
+              enumerate=enumerate, str=str, float=float, round=round, map=map, filter=filter, bool=bool, **HELPERS)
     if c['k'] == 'mat' and 'n' in c:
         for k in range(c['n'][0], c['n'][1] + 1):
             ns['n'] = k
@@ -249,6 +273,7 @@ def check_one(c, smp):
 
 def main():
     data = json.load(open(sys.argv[1]))
+    load_helpers({smp['id'].split('.')[0] for smp in data})
     bad, seen = collections.defaultdict(list), collections.Counter()
     cache = {}
     for smp in data:
