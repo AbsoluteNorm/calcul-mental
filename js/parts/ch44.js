@@ -6,7 +6,7 @@
 // Same contract as js/gen.js: make() returns { q, a, h?, chk }; chk is read only by tools/verify_gen.py, where the
 // normal density is integrated numerically and the gamma density exactly (helpers c44_* of tools/chk/ch44.py).
 import { ri, pick, until } from '../gen.js';
-import { rsub, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv } from './lib-proba.js';
+import { rsub, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1], INF = '+\\infty', ALL = `\\int_{-\\infty}^{${INF}}`;
 const eqs = (...parts) => `$${parts.map(String).filter((p, i, a) => !i || p !== a[i - 1]).join('=')}$`;
@@ -223,3 +223,4 @@ export const FAMILIES = [
       : { q: `${given}$P(X>${bs})$`, a: `$P(X>${bs})=P\\left(${Z}>-${zs}\\right)=\\Phi(${zs})\\approx ${shown}$`, h: `centrer et réduire avec $\\sigma=${s}$, puis utiliser la symétrie`, chk: C(rpy(r), rpy(b), 'oo') };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

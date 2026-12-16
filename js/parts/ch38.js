@@ -6,7 +6,7 @@
 // probability is recomputed on an explicit universe (helpers c38_* of tools/chk/ch38.py): outcomes listed one by
 // one, or regions of a diagram obtained by solving the linear system that the statement gives.
 import { ri, pick, until } from '../gen.js';
-import { binom, rsub, rcmp, rpy, dec, fr, fl, radd, rmul } from './lib-proba.js';
+import { binom, rsub, rcmp, rpy, dec, fr, fl, radd, rmul, sized } from './lib-proba.js';
 
 const frac = (n, d) => `\\frac{${n}}{${d}}`;
 // a chain of equal expressions ending with the value, consecutive duplicates removed: "$\frac{6}{36}=\frac{1}{6}$"
@@ -352,3 +352,4 @@ export const FAMILIES = [
       h: 'placer d’abord ces deux personnes : compter les couples de places convenables parmi les $n(n-1)$ couples de places', chk: P(`abs(${i}-${j})==2`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

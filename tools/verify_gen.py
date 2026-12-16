@@ -175,8 +175,8 @@ def math_of(a):
 def parse(kind, a):
     if kind == 'vals':   # every $...$ of the answer, each read after its last "="
         return [tex(g.split('=')[-1]) for g in re.findall(r'\$(.*?)\$', a, re.S)]
-    if kind == 'txt':    # the answer as written, for the family's own reader
-        return a
+    if kind == 'txt':    # the answer as written, for the family's own reader (the size of a bracket is not its concern)
+        return re.sub(r'\\(?:left|right)(?![A-Za-z])', '', a)
     if kind == 'tuples':  # every (a,b,...) group of the answer
         return [tuple(tex(t) for t in g.split(',')) for g in re.findall(r'\(([^()]*)\)', a)]
     body, rest = math_of(a)

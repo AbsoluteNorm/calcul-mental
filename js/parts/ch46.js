@@ -8,7 +8,7 @@
 // expanding it on a small sample, and the levels by integrating the normal density (helpers c46_* of
 // tools/chk/ch46.py).
 import { ri, pick, until } from '../gen.js';
-import { rsub, rpy, dec, LAW, follows, fr, fl, rmul, rdiv } from './lib-proba.js';
+import { rsub, rpy, dec, LAW, follows, fr, fl, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1];
 const eqs = (...parts) => `$${parts.filter(p => p !== null && p !== undefined).map(String).filter((p, i, a) => !i || p !== a[i - 1]).join('=')}$`;
@@ -358,3 +358,4 @@ export const FAMILIES = [
       chk: val(`c46_nmin(ANS, lambda k: -c46_cover(${rpy(h)},Rational(${sg * sg},k)), -c46_cover(${rpy(Q.t)},1))`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

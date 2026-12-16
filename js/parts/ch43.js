@@ -5,7 +5,7 @@
 // Same contract as js/gen.js: make() returns { q, a, h?, chk }; chk is read only by tools/verify_gen.py, where the
 // densities are integrated by sympy (helpers c43_* of tools/chk/ch43.py).
 import { ri, pick, until } from '../gen.js';
-import { rsub, rpow, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv } from './lib-proba.js';
+import { rsub, rpow, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1], INF = '+\\infty';
 // a chain of equal expressions ending with the value, consecutive duplicates removed
@@ -297,3 +297,4 @@ export const FAMILIES = [
     return { q: `$P(X>x)=${em(l)}$ ${where}`, a: `${ans} : $P(X>x)=e^{-\\lambda x}$ avec $\\lambda=${fl(l)}$`, h: 'pour une loi $\\mathcal{E}(\\lambda)$ : $P(X>x)=e^{-\\lambda x}$ sur $\\R_+$', chk: txt(`c43_same(ANS, tex, c43_clip(1-exp(-${rpy(l)}*x),0,oo))`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

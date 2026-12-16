@@ -6,7 +6,7 @@
 // Every check recomputes the answer from the statement's data with sympy (binomial, expand, direct
 // summation) or by enumeration, never with the closed formula used here.
 import { ri, pick, gcd, until, fr, fl, sum, pw, pn, zero } from '../gen.js';
-import { binom } from './lib-proba.js';
+import { binom, sized } from './lib-proba.js';
 
 const C = (n, k) => `\\binom{${n}}{${k}}`;
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);   // a, a+1, ..., b
@@ -330,3 +330,4 @@ export const FAMILIES = [
     return { q: `$${C(p, p)}+${C(p + 1, p)}+${C(p + 2, p)}+\\dots+${C(n, p)}$`, a, h: HC, chk };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

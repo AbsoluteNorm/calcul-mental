@@ -6,7 +6,7 @@
 // the laws are summed, the bounds compared with extremal laws and the normal density integrated numerically
 // (helpers c45_* of tools/chk/ch45.py).
 import { ri, pick, until } from '../gen.js';
-import { rsub, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv } from './lib-proba.js';
+import { rsub, rpy, dec, LAW, follows, fr, fl, radd, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1];
 const eqs = (...parts) => `$${parts.map(String).filter((p, i, a) => !i || p !== a[i - 1]).join('=')}$`;
@@ -199,3 +199,4 @@ export const FAMILIES = [
       h: `Markov donne $\\frac{E(X)}{a}$ ; pour Bienaymé-Tchebychev, $X${GE}a$ entraîne $|X-E(X)|${GE}a-E(X)$ : comparer les deux bornes`, chk: val(`ANS-min(c45_markov_ext(${m},${a}),c45_bt_ext(${m},${v},${d}))`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

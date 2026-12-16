@@ -7,7 +7,7 @@
 // moment is computed from its definition on an explicit law carrying the data of the statement (helpers c40_*
 // of tools/chk/ch40.py), never with the formula that the JavaScript applies.
 import { ri, pick, nz, until, shuffled, sum, psum, lin } from '../gen.js';
-import { rsub, rsum, rcmp, rpy, dec, fr, fl, radd, rmul } from './lib-proba.js';
+import { rsub, rsum, rcmp, rpy, dec, fr, fl, radd, rmul, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1];
 // a chain of equal expressions ending with the value, consecutive duplicates removed
@@ -305,3 +305,4 @@ export const FAMILIES = [
       h: 'gain algébrique : somme reçue moins la mise ; son espérance est la somme reçue en moyenne, moins la mise', chk: val(`ANS-c40_mean(${U},lambda u: ${g}*int(${pred})-${m})`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

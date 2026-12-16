@@ -4,7 +4,7 @@
 // Same contract as js/gen.js: make() returns { q, a, h?, chk }; chk is read only by tools/verify_gen.py, where
 // every count is recomputed by listing the objects one by one (helpers c36_* of tools/chk/ch36.py).
 import { ri, pick, until, gcd } from '../gen.js';
-import { binom, ent } from './lib-proba.js';
+import { binom, ent, sized } from './lib-proba.js';
 
 const fact = n => (n < 2 ? 1 : n * fact(n - 1));
 const prod = L => L.reduce((s, v) => s * v, 1);
@@ -382,3 +382,4 @@ export const FAMILIES = [
       h: 'les livres de maths forment un bloc, à ranger avec les autres livres ; puis ordonner l’intérieur du bloc', chk: row(a + b, `c36_block(s,0,${a})`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

@@ -1,6 +1,6 @@
 // Offline support for the standalone PWA: app files are cached on install,
 // the web font is cached the first time they load.
-const VERSION = 'cm-v7';
+const VERSION = 'cm-v8';
 const CORE = ['./', 'index.html', 'style.css', 'js/app.js', 'js/store.js', 'js/stats.js', 'js/gen.js', 'js/gen-bases.js', 'js/tips.js', 'js/sound.js', 'data.json', 'manifest.webmanifest',
   'js/parts/index.js', 'js/parts/lib-lin.js', 'js/parts/lib-proba.js',
   'js/parts/ch31.js', 'js/parts/ch32.js', 'js/parts/ch33.js', 'js/parts/ch34.js', 'js/parts/ch35.js', 'js/parts/ch36.js', 'js/parts/ch37.js', 'js/parts/ch38.js',

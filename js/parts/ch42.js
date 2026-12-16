@@ -4,7 +4,7 @@
 // everything is computed by listing the couples of values or by summing the laws (helpers c42_* of
 // tools/chk/ch42.py, which reuse the definitions of the usual laws of tools/chk/ch41.py).
 import { ri, pick, until, shuffled } from '../gen.js';
-import { binom, rsub, rpow, rsum, rcmp, rpy, dec, ent, LAW, follows, fr, fl, radd, rmul, rdiv } from './lib-proba.js';
+import { binom, rsub, rpow, rsum, rcmp, rpy, dec, ent, LAW, follows, fr, fl, radd, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], ZERO = [0, 1], R = k => [k, 1];
 // a chain of equal expressions ending with the value, consecutive duplicates removed
@@ -264,3 +264,4 @@ export const FAMILIES = [
       h: `${hf} ; $P(m\\geqslant n)=P(X\\geqslant n)^2=(1-p)^{2(n-1)}$`, chk: val(`ANS-c42_Emin(${PG(p)},2,1)`) };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

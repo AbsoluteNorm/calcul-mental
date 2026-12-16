@@ -5,7 +5,7 @@
 // Same contract as js/gen.js: make() returns { q, a, h?, chk }; chk is read only by tools/verify_gen.py, where the
 // laws are written from their definition and summed (helpers c41_* of tools/chk/ch41.py).
 import { ri, pick, until } from '../gen.js';
-import { binom, rsub, rpow, rcmp, rpy, dec, ent, LAW, follows, fr, fl, radd, rmul, rdiv } from './lib-proba.js';
+import { binom, rsub, rpow, rcmp, rpy, dec, ent, LAW, follows, fr, fl, radd, rmul, rdiv, sized } from './lib-proba.js';
 
 const ONE = [1, 1], R = k => [k, 1];
 // a chain of equal expressions ending with the value, consecutive duplicates removed
@@ -283,3 +283,4 @@ export const FAMILIES = [
       chk: { k: 'txt', f: `lambda ANS: c41_mode(ANS, ${PP(l)})` } };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold

@@ -5,7 +5,7 @@
 // probability is recomputed on an explicit universe (helpers c39_* of tools/chk/ch39.py): equiprobable outcomes
 // listed one by one, or weighted outcomes whose weights must add up to 1.
 import { ri, pick, until, fr, fl, radd, rmul, rdiv } from '../gen.js';
-import { rsub, rpy, rcmp, dec } from './lib-proba.js';
+import { rsub, rpy, rcmp, dec, sized } from './lib-proba.js';
 
 const ONE = [1, 1];
 const not = p => rsub(ONE, p);
@@ -522,3 +522,4 @@ export const FAMILIES = [
       chk: [chain(`solve(${ra}*x+${rb}*(1-x)-x, x)[0]`), val(`c39_limit(${ra}, ${rb}, ANS)`)] };
   } },
 ];
+sized(FAMILIES);   // brackets as tall as the fractions they hold
